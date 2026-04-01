@@ -1,5 +1,39 @@
-const canvas=document.getElementbyId("gameCanvas");
-const ctx=canvas.getContext("2d");
+let username = "";
+let startTime;
 
-ctx.fillStyle="blue";
-ctx.fillRect(50,50,20,20);
+let startModal;
+let gameOverModal;
+
+window.onload = () => {
+  startModal = new bootstrap.Modal(document.getElementById('startModal'));
+  gameOverModal = new bootstrap.Modal(document.getElementById('gameOverModal'));
+};
+
+
+// Open modal from landing page
+function openStartModal() {
+  startModal.show();
+}
+
+
+// Entering into the game
+function enterGame() {
+  username = document.getElementById("username").value || "Anonymous player";
+  startTime = Date.now();
+
+  startModal.hide();
+
+  // Hide landing screen
+  document.getElementById("landingScreen").classList.add("d-none");
+
+  // Show game screen
+  document.getElementById("gameScreen").classList.remove("d-none");
+
+  // Start game logic
+  startGame();
+}
+
+
+function startGame() {
+  // Snake logic here
+}

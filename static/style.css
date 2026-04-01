@@ -1,0 +1,28 @@
+body {
+  background: radial-gradient(circle at top, #1a1a1a, #000);
+  color: white;
+  font-family: 'Segoe UI';
+}
+
+/* Landing screen styling */
+#landingScreen h1 {
+  text-shadow: 0 0 20px #28a745;
+}
+
+#landingScreen button {
+  font-size: 1.2rem;
+  box-shadow: 0 0 15px rgba(40, 167, 69, 0.6);
+}
+
+/* Canvas styling */
+canvas {
+  background-color: #111;
+  border: 2px solid #28a745;
+  box-shadow: 0 0 20px rgba(40, 167, 69, 0.7);
+  border-radius: 5px;
+}
+
+/* Smooth transitions */
+#landingScreen, #gameScreen {
+  transition: all 0.5s ease;
+}
