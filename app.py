@@ -1,5 +1,5 @@
 from flask import Flask, request, jsonify, send_from_directory
-
+from datetime import datetime as dt
 app = Flask(__name__)
 
 @app.route("/")
@@ -15,5 +15,10 @@ def validate():
 
     for item in required:
         if item not in data:
-            return jsonify({"error" : f"missing{item}"})
-
+            return jsonify({"error" : f"missing{item}"}) , 400
+    now  = dt.now()
+    t = now.strftime("%Y-%m-%d %H:%M:%S")
+    output = f"[{t}] {data['name']} | {data['score']} | {data['cause']} | {data['duration']}\n"
+    with open("history.txt","a") as f:
+        f.write(output)
+    return jsonify({"message" : "Save was successful"}),200
