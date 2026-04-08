@@ -19,7 +19,6 @@ function openStartModal() {
 // Entering into the game
 function enterGame() {
   username = document.getElementById("username").value || "Anonymous player";
-  startTime = Date.now();
 
   startModal.hide();
 
@@ -36,4 +35,19 @@ function enterGame() {
 
 function startGame() {
   // Snake logic here
+}
+
+// Game over
+function gameOver(score, highscore, causeOfDeath) {
+  const duration = Math.floor((Date.now() - startTime) / 1000);
+  highscore = (score>highscore)?score:highscore;
+
+  document.getElementById("finalScore").innerText = "Score: " + score;
+  document.getElementById("highestScore").innerText = "Highest Score: " + highscore;
+  document.getElementById("cause").innerText = "Cause: " + causeOfDeath;
+  document.getElementById("duration").innerText = "Time Survived: " + duration + "s";
+
+  // sendScore(score, highscore ,causeOfDeath, duration);
+
+  gameOverModal.show();
 }

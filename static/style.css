@@ -26,3 +26,8 @@ canvas {
 #landingScreen, #gameScreen {
   transition: all 0.5s ease;
 }
+
+.golden_apple{
+  color:transparent;
+  text-shadow: 0 0 0 gold, 0px 0px 5px yellow;
+}

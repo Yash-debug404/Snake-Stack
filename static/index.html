@@ -10,7 +10,7 @@
 
 <body class="bg-dark text-white d-flex align-items-center justify-content-center vh-100">
 
-  <!-- Landing Screen -->
+  <!--  Landing Screen  -->
   <div id="landingScreen" class="text-center">
     <h1 class="display-3 fw-bold mb-4">🐍 Snake Stack</h1>
     <p class="mb-4">Stack your snake. Survive. Dominate.</p>
@@ -20,7 +20,7 @@
   </div>
 
 
-  <!-- Game Screen (hidden initially) -->
+  <!--  Game Screen (hidden initially)  -->
   <div id="gameScreen" class="text-center d-none">
     <h2 class="mb-3">Snake Stack </h2>
     <canvas id="gameCanvas" width="500" height="500"></canvas>
@@ -29,7 +29,7 @@
 
   <!-- Start Modal (Rules + Name) -->
   <div class="modal fade" id="startModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog">
+    <div class="modal-dialog">
       <div class="modal-content bg-dark text-white">
         <div class="modal-header">
           <h5 class="modal-title">Game Rules</h5>
@@ -44,11 +44,12 @@
             <li>CONTROL the snake with arrow keys or WASD</li>
             <li>Eat food to GROW:
                 <ul>
-                    <li>Carrot 🥕 → +1</li>
-                    <li>Pumpkin Pie 🎃 → +3</li>
-                    <li>Golden Apple 🍏 → Immunity (10s)</li>
+			<li>Carrot 🥕 -> +1</li>
+		    <li>Pumpkin Pie 🎃 -> +3</li>
+		    <li>Golden Apple <span class="golden_apple">🍎</span> -> Immunity (10s)</li>
+		    <li>H16 Mess Food 👽 -> -2</li>
                 </ul>
-            <li>GAME ENDS if you hit a wall or collide with yourself (unless immune)</li>
+            <li>GAME ENDS if you hit a wall or your score goes non-positive or collide with yourself (unless immune)</li>
                 </ul>
             </li>
           </ul>
@@ -62,8 +63,24 @@
   </div>
 
 
-  <!-- Game Over Modal (Score + Cause of Death + Duration) -->
+    <!-- Game Over Modal (Score + Highest Score + Cause of Death + Duration) -->
   <div class="modal fade" id="gameOverModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content bg-dark text-white">
+        <div class="modal-header">
+          <h5 class="modal-title">Game Over</h5>
+        </div>
+        <div class="modal-body">
+          <p id="finalScore"></p>
+          <p id="highestScore"></p>
+          <p id="cause"></p>
+          <p id="duration"></p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" onclick="restartGame()">Play Again</button>
+        </div>
+      </div>
+    </div>
   </div>
 
 
