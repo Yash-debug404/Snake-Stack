@@ -2,26 +2,81 @@
 
 File=history.txt
 
-Query(){
-        echo "=============================="
-        read -p "Enter USERNAME : " user
 
-        if ! grep -q "$user" "$File"; then
+available(){
+	cut -d ']' -f2 "$File" | cut -d ' ' -f2 | sort | uniq | while read -r line; do
+		echo "-> $line"
+	done
+}
+
+
+analyseByname(){
+	local user
+	echo "=============================="
+	echo "AVAILABLE USERNAMES : "
+	available
+	echo "=============================="
+	read -p "Enter USERNAME : " user
+	grep -E "] $user |" "$File" | awk '
+	{
+		sum+=$5+0;
+		count+=1;
+	}
+	END{
+		MEANSCORE=sum/count;
+		print 
+	}
+	'
+}
+
+
+
+Query(){
+		local user
+		echo "=============================="
+		echo "AVAILABLE USERNAMES : "
+		available
+		echo "=============================="
+        read -p "Enter USERNAME : "  user
+
+        if ! grep -qE "] $user \|" "$File"; then
                 echo "Invalid Username"
-		exit 1
+				exit 1
         fi
 
         echo "---- Records for $user ----"
-        while read -r line; do
+        grep -E "] $user |" "$File" | while read -r line; do
                 score=$(echo "$line" | cut -d "|" -f 2 | cut -d " " -f 2)
                 cause=$(echo "$line" | cut -d "|" -f 3 | cut -d " " -f 2)
                 duration=$(echo "$line" | cut -d "|" -f 4 | cut -d " " -f 2)
                 time=$(echo "$line" | cut -d "]" -f1)
                 echo "$time] score : $score | cause : $cause | duration : $duration"
-        done < $File
+        done 
         echo "---------------------------"
 }
 
+Recent(){
+	local num
+	echo "=============================="
+	read -p "Number of lines games you wanna view : " num
+	head -n $num "$File" | less
+	echo "Thank you for visiting"
+	echo "=============================="	
+}
+
+analytics(){
+	local num
+	echo "=============================="
+	echo "NAME : 1"
+	echo "TIMESTAMP : 2"
+	echo "ENTIRE FILE : 3"
+	echo "=============================="
+	echo "Enter number"
+	echo "According to which you want your analytics to be sorted by"
+	read -p "ENTER NUMBER : " num
+	# case $analynum in
+	# 	1)
+}
 
 if [[ ! -s "$File" ]];then
 	echo "History.txt is missing or empty"
@@ -52,4 +107,3 @@ case $choose in
 	7) Exit ;;
 	*) echo "Invalid option!";;
 esac
-
