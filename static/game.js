@@ -4,29 +4,15 @@ let startTime;
 let startModal;
 let gameOverModal;
 
-
-
-const canva = document.getElementById("gameCanvas");
-const cxt = canva.getContext("2d");
-cxt.fillStyle = "black";
-cxt.fillRect(0,0,canva.width,canva.height);
-let box =20;
-
-let snake = [{ x : Math.trunc(((canva.width/box)/2)*box) , y : Math.trunc(((canva.height/box)/2)*box)}];
-
-let direction = "Right";
-
 window.onload = () => {
   startModal = new bootstrap.Modal(document.getElementById('startModal'));
   gameOverModal = new bootstrap.Modal(document.getElementById('gameOverModal'));
 };
 
-
 // Open modal from landing page
 function openStartModal() {
   startModal.show();
 }
-
 
 // Entering into the game
 function enterGame() {
@@ -47,29 +33,164 @@ function enterGame() {
 }
 
 
+const canva = document.getElementById("gameCanvas");
+const cxt = canva.getContext("2d");
+cxt.fillStyle = "black";
+cxt.fillRect(0,0,canva.width,canva.height);
+let box = 25;
+let snake = [{ x : Math.trunc(((canva.width/box)/2)*box) , y : Math.trunc(((canva.height/box)/2)*box)}];
+let direction = "Right";
+let highscore = 0;
+
+let isImmune = false; //immunity status
+let gameSpeed = 200;
+let spawnInterval;
+let gameInterval;
+
+const goldenseb = new Image();
+goldenseb.src = 'images/golden_apple.png';
+goldenseb.onload = () => {
+    console.log("Golden apple loaded");
+};
+
+let foods = [];
+
+//FOOD TYPES
+const FOOD_TYPES = {
+    carrot: {
+        emoji: "🥕",
+        grow: 1,
+        shrink: 0,
+        effect: "none",
+        lifetime: 7000
+    },
+    pumpkin_pie: {
+        emoji: "🎃",
+        grow: 3,
+        shrink: 0,
+        effect: "none",
+        lifetime: 5000
+    },
+    golden_apple: {
+        emoji: '<span class="golden_apple">🍎</span>',
+        grow: 0,
+        shrink: 0,
+        effect: "immunity",
+        lifetime: 4000
+    },
+    H16_mess_food: {
+        emoji: "👽",
+        grow: 0,
+        shrink: 2,
+        effect: "none",
+        lifetime: 5000
+    }
+};
+
+class Khana {
+    constructor(x, y, type, lifetime) {
+        this.x=x;
+        this.y=y;
+        this.type=type;
+        this.lifetime=lifetime;
+        this.spawntime=Date.now();
+        this.size=0; //for popping animation
+    }
+    gayab(){
+        return (Date.now()-this.spawntime)>this.lifetime;
+    }
+}
+
+function isOnSnake(x,y){
+    return snake.some(part => part.x === x && part.y === y);
+}
+
+function spawnFood(){
+    const validtypes = Object.keys(FOOD_TYPES);
+    const type = validtypes[Math.floor(Math.random()*validtypes.length)];
+    const foodie = FOOD_TYPES[type];
+
+    let x,y;
+    //generating positions until I get a valid one
+    do{
+        x = Math.floor(Math.random()*(canva.width/box))*box;
+        y = Math.floor(Math.random()*(canva.height/box))*box;
+    }while(isOnSnake(x,y) || foods.some(f => f.x === x && f.y === y));
+
+    foods.push(new Khana(x, y, type, foodie.lifetime));
+}
+
+// removes expired food
+function updateFood(){
+    foods = foods.filter(food => !food.gayab());
+
+    //Food popping animation
+    foods.forEach(food => {
+        if(food.size<1) food.size+=0.05;
+        else food.size=1;
+    });
+}
+
+function applyFoodEffect(food){
+    const foodie = FOOD_TYPES[food.type];
+    
+    // Grow snake
+    if(foodie.grow!=0){
+        for(let i=0; i<foodie.grow; i++){
+            snake.push({...snake[snake.length-1]});
+        }
+    }
+
+    //Shrink snake
+    if(foodie.shrink!=0 && !isImmune){
+        for(let i=0; i<foodie.shrink; i++){
+            snake.pop();
+            if(snake.length<1) gameOver(0, highscore, "MESS_FOOD");
+            else continue;
+        }
+    }
+
+    //Immunity
+    if(foodie.effect === "immunity"){
+        isImmune = true;
+        setTimeout(() => isImmune = false, 10000);
+    }
+}
+
 document.addEventListener("keydown", (e) => {
     switch(e.code){
         case "KeyW":
         case "ArrowUp":
-            direction = "Up";
+            if(direction != "Down"){
+                direction = "Up";
+                break;
+            }
             break;
 
         case "KeyS":
         case "ArrowDown":
-            direction = "Down";
+            if(direction != "Up"){
+                direction = "Down";
+                break;
+            }
             break;
 
         case "KeyA":
         case "ArrowLeft":
-            direction = "Left";
+            if(direction != "Right"){
+                direction = "Left";
+                break;
+            }
             break;
 
         case "KeyD":
         case "ArrowRight":
-            direction = "Right";
+            if(direction != "Left"){
+                direction = "Right";
+                break;
+            }
             break;
-
-    }
+        }
 });
 
 function snakechalna() {
@@ -80,16 +201,43 @@ function snakechalna() {
   if (direction === "Up") head.y -= box;
   if (direction === "Down") head.y += box;
 
+  //WALL COLLISION
+  if((head.x<0 || head.y<0 || head.x>=canva.width || head.y>=canva.height) && !isImmune){
+    gameOver(snake.length, highscore, "WALL");
+    return;
+  }
+
+  //SELF COLLISION
+  if((snake.some(part => part.x === head.x && part.y === head.y)) && !isImmune){
+    gameOver(snake.length, highscore, "SELF");
+    return;
+  }
+
   snake.unshift(head);
-  snake.pop();
+
+  let ateFood = false; //check food collision
+
+  for (let i=0; i<foods.length; i++){
+    let food = foods[i];
+    if (food.x===head.x && food.y===head.y){
+        applyFoodEffect(food);
+        foods.splice(i,1);
+        ateFood=true;
+        break;
+    }
+  }
+  if(!ateFood){
+    snake.pop();
+  }
 }
 
 function draw(){
     cxt.fillStyle = "black";
     cxt.fillRect(0,0,canva.width,canva.height);
 
+    //Snake
     snake.forEach((part,index) => {
-        if (index === 0) {
+    if (index === 0) {
         cxt.fillStyle = "lime";
 
         cxt.beginPath();
@@ -105,8 +253,8 @@ function draw(){
         cxt.lineWidth = 2;
         cxt.strokeStyle = "black";
         cxt.stroke();
-
-    } else {
+    }
+    else {
         // body
         cxt.fillStyle = "yellow";
         cxt.fillRect(part.x, part.y, box, box);
@@ -115,30 +263,57 @@ function draw(){
         cxt.strokeStyle = "black";
         cxt.strokeRect(part.x, part.y, box, box);
     }
+    });
 
+    //Foods
+    foods.forEach(food => {
+        const foodie = FOOD_TYPES[food.type];
+        
+        if(food.type === "golden_apple"){
+            cxt.drawImage(goldenseb, food.x, food.y, box, box);
+        }
+        else{
+            //emoji settings
+            cxt.font = `${box}px Arial`;
+            cxt.textAlign = "center";
+            cxt.textBaseline = "middle";
+
+            //draw emoji at center of grid cell
+            cxt.fillText(foodie.emoji, food.x+box/2, food.y+box/2);
+        }
     });
 }
 
 function game(){
     snakechalna();
+    updateFood();
     draw();
 }
 
 function startGame() {
-    setInterval(game,100);
+    spawnFood();
+    spawnInterval = setInterval(spawnFood,3000);
+    gameInterval = setInterval(game,gameSpeed);
 }
+
+let isGameOver = false;
 
 // Game over
 function gameOver(score, highscore, causeOfDeath) {
-  const duration = Math.floor((Date.now() - startTime) / 1000);
-  highscore = (score>highscore)?score:highscore;
+    if(isGameOver) return; //to avoid double calls to function
+    isGameOver = true;
+    clearInterval(gameInterval); //stop main game loop
+    clearInterval(spawnInterval); //stop food spawning
 
-  document.getElementById("finalScore").innerText = "Score: " + score;
-  document.getElementById("highestScore").innerText = "Highest Score: " + highscore;
-  document.getElementById("cause").innerText = "Cause: " + causeOfDeath;
-  document.getElementById("duration").innerText = "Time Survived: " + duration + "s";
+    const duration = Math.floor((Date.now() - startTime) / 1000);
+    highscore = (score>highscore)?score:highscore;
+
+    document.getElementById("finalScore").innerText = "Score: " + score;
+    document.getElementById("highestScore").innerText = "Highest Score: " + highscore;
+    document.getElementById("cause").innerText = "Cause: " + causeOfDeath;
+    document.getElementById("duration").innerText = "Time Survived: " + duration + "s";
 
   // sendScore(score, highscore ,causeOfDeath, duration);
-
-  gameOverModal.show();
+    
+    gameOverModal.show();
 }
