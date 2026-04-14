@@ -10,15 +10,17 @@ RESET='\e[0m'
 File=history.txt
 MaximumSCORE=1000
 
-available(){
+#function to list available usernames
+available(){ 
 	cut -d ']' -f2 "$File" | cut -d ' ' -f2 | sort | uniq | while read -r line; do
 		echo -e "	-> $line"
 	done
 }
 
+#used to filter by time(used in analytics)
 availableTime(){
 	local time line date ans start_time end_time
-	time=`cut -d '[' -f2 "$File" | cut -d ' ' -f1 | sort -rt '-' -k3,3 -k2,2 | uniq`
+	time=`cut -d '[' -f2 "$File" | cut -d ' ' -f1 | sort -rt '-' -k3,3 -k2,2 | uniq`			#extracting available dates with latest dates first
 	echo -e "=============================="
 	echo -e "	AVAILABLE DATES : "
 	for line in $time;do
@@ -59,6 +61,7 @@ availableTime(){
 
 }
 
+#function to check if the time in the data is in range of what the user has entered(filtering by timestamp)
 timeInRange() {
     local t="$1" s="$2" e="$3"
     [[ "$t" < "$s" ]] && return 1   # t is before start
@@ -66,8 +69,9 @@ timeInRange() {
     return 0
 }
 
+#analysis by filtering by username and optional time filtering 
 analyseByname(){
-	local user ans
+	local user ans ts rec_date rec_time
 	echo -e "=============================="
 	echo -e "    AVAILABLE USERNAMES : "
 	available
@@ -91,8 +95,8 @@ analyseByname(){
 	grep -E "] $user \|" "$File" | while read -r line; do
 		#extract date and time
 		ts=$(echo $line | grep -oE "\[[^]]*\]" | sed 's/[][]//g')
-		rec_date=$(echo "$ts" | cut -d ' ' -f1)
-		rec_time=$(echo "$ts" | cut -d ' ' -f2)
+		rec_date=$(echo "$ts" | cut -d ' ' -f1)							#recorded date
+		rec_time=$(echo "$ts" | cut -d ' ' -f2)							#recorded time
 
 		case "$FILTER_MODE" in
 			date)
@@ -142,6 +146,7 @@ analyseByname(){
 	'
 }
 
+#filtering by time stamp
 analyseByTimestamp() {
 	FILTER_DATE="" FILTER_START="" FILTER_END="" FILTER_MODE=""
 	availableTime || return 1
@@ -227,6 +232,7 @@ analyseByTimestamp() {
 	'
 }
 
+#Full file analytics
 analyseENTIREfile(){
 	awk -F'[|]' -v INT_MAX="$MaximumSCORE" '
 	function max(a,b){
@@ -302,7 +308,7 @@ analyseENTIREfile(){
 }
 
 
-
+#to query about a given username
 Query(){
 		local user
 		echo -e "=============================="
@@ -321,16 +327,10 @@ Query(){
 
         echo -e "---- Records for $user ----"
 		echo -e ""
-        # grep -E "] $user |" "$File" | sort -rt ' ' -k1,1 | while read -r line; do
-        #         score=$(echo -e "$line" | cut -d "|" -f 2 | cut -d " " -f 2)
-        #         cause=$(echo -e "$line" | cut -d "|" -f 3 | cut -d " " -f 2)
-        #         duration=$(echo -e "$line" | cut -d "|" -f 4 | cut -d " " -f 2)
-        #         time=$(echo -e "$line" | cut -d "]" -f1)
-        #         echo -e "$time] score : $score | cause : $cause | duration : $duration"
-        # done 
-		grep -E "] $user \|" "$File" | sort -rt ']' -k1,1 | awk -F'[|]' '
+       
+		grep -E "] $user \|" "$File" | sort -rt ']' -k1,1 | awk -F'[|]' '									#using awk for stlyish printing
 		BEGIN{
-		printf "%-15s %-15s %-8s %-8s %-8s\n","DATE","TIME","SCORE","CAUSE","DURATION";
+		printf "%-15s %-15s %-8s %-8s %-8s\n","DATE","TIME","SCORE","CAUSE","DURATION";			
 		print "------------------------------------------------------------"
 		}
 		{
@@ -376,6 +376,135 @@ analytics(){
 	esac
 }
 
+
+delete(){
+	local choice user deleted_count confirm ts rec_date rec_time matched_str
+	tmp=$(mktemp)
+	echo -e "=============================="
+	echo -e "	DELETE ENTRIES"
+	echo -e "=============================="
+	echo -e "1. Delete by username"
+	echo -e "2. Delete by Timestamp"
+	echo -e "3. Delete by Invalid entries"
+	echo -e "=============================="
+	read -p "Choose option(Enter number) : " choice
+	
+	case $choice in
+		1)
+			echo -e "=============================="
+			echo -e "    AVAILABLE USERNAMES"
+			available
+			echo -e "=============================="
+			read -p "Enter username : " user
+			deleted_count=$(grep -cE "\] $user \|" "$File")
+			echo ""
+			echo -e "${YELLOW}The following $deleted_count entries will be deleted for $user ${RESET}"
+			grep -E "\] $user \|" "$File"
+			read -p "Are you sure you want to delete these $deleted_count entries(y/n) : " confirm
+			if [[ $confirm =~ ^[yY]([eE][sS]?)?[[:space:]]*$ ]]; then
+				grep -vE "\] $user \|" "$File" > "$tmp" && mv "$tmp" "$File"
+				echo -e ""
+				echo -e "${GREEN}SUCCESSFULLY DELETED${RESET}"
+			else
+				echo -e "${CYAN}DELETION ABORTED${RESET}"
+				rm -f "$tmp"
+			fi ;;
+
+		2)
+			FILTER_DATE="" FILTER_START="" FILTER_END="" FILTER_MODE=""
+			availableTime || { rm -f "$tmp"; return 1; }
+			echo -e "=============================="
+			matched_str=""
+			while read -r line; do
+				ts=$(echo "$line" | grep -oE "\[[^]]*\]" | sed 's/[][]//g')  #getting only the times
+				rec_date=$(echo "$ts" | cut -d ' ' -f1)				#recorded date
+				rec_time=$(echo "$ts" | cut -d ' ' -f2)				#recorded time
+				if timeInRange "$rec_time" "$FILTER_START" "$FILTER_END" ;then
+					matched_str+="$line"$'\n'
+				fi
+			done < <(grep -E "\[$FILTER_DATE " "$File")
+			
+			;;
+
+
+		*) echo -e "${RED}Invalid option!${RESET}"; exit ;;
+	esac
+}
+
+
+
+#for log rotation
+
+Rotation(){
+	echo -e "=============================="
+	echo ""
+	printf "Backing up history.txt"
+	for i in {1..7}; do
+		printf "."
+		sleep 0.5
+	done
+	printf "\n"
+	echo ""
+	printf "%bSUCCESSFULLY COMPLETED%b\n" "$GREEN" "$RESET"
+	echo ""
+	printf "Updating history.txt"
+	for i in {1..7}; do
+		printf "."
+		sleep 0.5
+	done
+	printf "\n"
+	echo ""
+	printf "%bSUCCESSFULLY COMPLETED,history.txt now contains only the latest 10 enteries%b\n" "$GREEN" "$RESET"
+	echo ""
+	cp history.txt backup_history.txt
+	head -n5 "backup_$File" > history.txt
+}
+
+#view by sorted timestamp
+viewTime(){
+	local ans
+	echo -e "=============================="
+	echo -e "1. Oldest data"
+	echo -e "2. Latest data"
+	echo -e "=============================="
+	read -p "You want to see the oldest data or the latest data first?(Enter number) : " ans
+	case $ans in
+		1) sort -t ' ' -k1,1 "$File" | less ;;
+		2) sort -rt ' ' -k1,1 "$File" | less ;;
+		*) echo -e "${RED}Invalid option!!${RESET}";exit ;;
+	esac
+	echo -e "=============================="
+	echo -e "${CYAN}Thanks for visiting${RESET}"
+}
+
+
+#view sorted history
+viewSort(){
+	local ans sorttt
+	echo -e "=============================="
+	printf "The file will be default sorted by timestamp\n"
+	read -p "Do you want to further sort the file(y/n) :" ans
+	if [[ $ans =~ ^[yY]([eE][sS]?)?[[:space:]]*$ ]]; then
+		echo -e "=============================="
+		echo -e "1. Username"
+		echo -e "2. Timestamp"
+		echo -e "3. score(largest first)"
+		echo -e "4. Duration survived(longest first)"
+		echo -e "=============================="
+		read -p "How do you want your result to be sorted by(Enter number): " sorttt
+		case $sorttt in
+			1) sort -t ' ' -k3,3 "$File" | less ;;
+			2) viewTime ;;
+			3) sort -rnt ' ' -k5,5 "$File" | less ;;
+			4) sort -rnt ' ' -k9,9 "$File" | less ;;
+			*) echo -e "${RED}Invalid option!!${RESET}"; exit ;;
+		esac
+	else 
+		viewTime
+	fi
+}
+
+
 if [[ ! -s "$File" ]];then
 	echo -e "History.txt is missing or empty"
 	exit 1
@@ -401,7 +530,7 @@ case $choose in
 	3) analytics ;;
 	4) delete ;;
 	5) Rotation ;;
-	6) Sort ;;
+	6) viewSort ;;
 	7) Exit ;;
 	*) echo -e "${RED}Invalid option!${RESET}";;
 esac
