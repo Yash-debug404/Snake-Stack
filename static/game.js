@@ -18,8 +18,6 @@ function openStartModal() {
 function enterGame() {
   username = document.getElementById("username").value || "Anonymous player";
 
-  startTime = Date.now();
-
   startModal.hide();
 
   // Hide landing screen
@@ -29,7 +27,7 @@ function enterGame() {
   document.getElementById("gameScreen").classList.remove("d-none");
 
   // Start game logic
-  startGame();
+  startGame(0);
 }
 
 
@@ -41,6 +39,8 @@ let box = 25;
 let snake = [{ x : Math.trunc(((canva.width/box)/2)*box) , y : Math.trunc(((canva.height/box)/2)*box)}];
 let direction = "Right";
 let highscore = 0;
+
+let gameStarted = false;
 
 let isImmune = false; //immunity status
 let gameSpeed = 200;
@@ -62,17 +62,17 @@ const FOOD_TYPES = {
         grow: 1,
         shrink: 0,
         effect: "none",
-        lifetime: 7000
+        lifetime: 8000
     },
     pumpkin_pie: {
         emoji: "🎃",
         grow: 3,
         shrink: 0,
         effect: "none",
-        lifetime: 5000
+        lifetime: 6000
     },
     golden_apple: {
-        emoji: '<span class="golden_apple">🍎</span>',
+        emoji: '🍎',
         grow: 0,
         shrink: 0,
         effect: "immunity",
@@ -83,7 +83,7 @@ const FOOD_TYPES = {
         grow: 0,
         shrink: 2,
         effect: "none",
-        lifetime: 5000
+        lifetime: 6000
     }
 };
 
@@ -107,7 +107,16 @@ function isOnSnake(x,y){
 
 function spawnFood(){
     const validtypes = Object.keys(FOOD_TYPES);
-    const type = validtypes[Math.floor(Math.random()*validtypes.length)];
+
+    // Giving different types of food different probabilities of spawning
+    let floatvalue = Math.random();
+    let i;
+    if(floatvalue<0.4) i = 0; //carrot with 40% probability
+    else if(floatvalue<0.6) i = 1; //pumpkin pie with 20% probability
+    else if(floatvalue<0.75) i = 2; //golden apple with 15% probability
+    else i = 3; //Mess food with 25% probability
+
+    const type = validtypes[i];
     const foodie = FOOD_TYPES[type];
 
     let x,y;
@@ -155,6 +164,8 @@ function applyFoodEffect(food){
         isImmune = true;
         setTimeout(() => isImmune = false, 10000);
     }
+
+    updateScore();
 }
 
 document.addEventListener("keydown", (e) => {
@@ -201,15 +212,24 @@ function snakechalna() {
   if (direction === "Up") head.y -= box;
   if (direction === "Down") head.y += box;
 
-  //WALL COLLISION
-  if((head.x<0 || head.y<0 || head.x>=canva.width || head.y>=canva.height) && !isImmune){
-    gameOver(snake.length, highscore, "WALL");
-    return;
+  //WALL COLLISION DEATH
+  if(isImmune){
+    if(head.x<0) head.x = canva.width-box;
+    else if(head.x>=canva.width) head.x = 0;
+    
+    if(head.y<0) head.y = canva.height - box;
+    else if(head.y>=canva.height) head.y = 0;
+  }
+  else{
+    if(head.x<0 || head.y<0 || head.x>=canva.width || head.y>=canva.height){
+        gameOver(snake.length-1, highscore, "WALL");
+        return;
+    }
   }
 
-  //SELF COLLISION
+  //SELF COLLISION DEATH
   if((snake.some(part => part.x === head.x && part.y === head.y)) && !isImmune){
-    gameOver(snake.length, highscore, "SELF");
+    gameOver(snake.length-1, highscore, "SELF");
     return;
   }
 
@@ -220,6 +240,7 @@ function snakechalna() {
   for (let i=0; i<foods.length; i++){
     let food = foods[i];
     if (food.x===head.x && food.y===head.y){
+        snake.pop();
         applyFoodEffect(food);
         foods.splice(i,1);
         ateFood=true;
@@ -238,6 +259,7 @@ function draw(){
     //Snake
     snake.forEach((part,index) => {
     if (index === 0) {
+        //head
         cxt.fillStyle = "lime";
 
         cxt.beginPath();
@@ -290,23 +312,55 @@ function game(){
     draw();
 }
 
-function startGame() {
-    spawnFood();
-    spawnInterval = setInterval(spawnFood,3000);
-    gameInterval = setInterval(game,gameSpeed);
+let initial = false;
+function startGame(hs) {
+    highscore = hs;
+
+    initial = false;
+    isGameOver = false;
+
+    //to reset the game
+    snake = [{ x : Math.trunc(((canva.width/box)/2)*box) , y : Math.trunc(((canva.height/box)/2)*box)}];
+    direction = "Right";
+
+    document.addEventListener("keydown", (e) => {
+        switch(e.code){
+            
+            case "Space":
+                
+                startTime = Date.now();
+                updateScore();
+
+                document.getElementById("gameScreen").classList.add("d-none");
+                document.getElementById("gameBoard").classList.remove("d-none");
+
+                gameStarted = true;
+
+                if(gameStarted && !initial){
+                spawnFood();
+                spawnInterval = setInterval(spawnFood,4000);
+                gameInterval = setInterval(game,gameSpeed);
+                initial = true;
+            }
+                break;
+        }
+    });
 }
 
 let isGameOver = false;
 
 // Game over
-function gameOver(score, highscore, causeOfDeath) {
+function gameOver(score, hs, causeOfDeath) {
     if(isGameOver) return; //to avoid double calls to function
+    
+    gameStarted = false;
     isGameOver = true;
+
     clearInterval(gameInterval); //stop main game loop
     clearInterval(spawnInterval); //stop food spawning
 
     const duration = Math.floor((Date.now() - startTime) / 1000);
-    highscore = (score>highscore)?score:highscore;
+    highscore = (score>hs)?score:hs;
 
     document.getElementById("finalScore").innerText = "Score: " + score;
     document.getElementById("highestScore").innerText = "Highest Score: " + highscore;
@@ -316,4 +370,29 @@ function gameOver(score, highscore, causeOfDeath) {
   // sendScore(score, highscore ,causeOfDeath, duration);
     
     gameOverModal.show();
+}
+
+function restartGame(){
+    //hide gameOverModal
+    gameOverModal.hide();
+
+    updateHighScore();
+
+    document.getElementById("gameScreen").classList.remove("d-none");
+    document.getElementById("gameBoard").classList.add("d-none");
+
+    startGame(highscore);
+}
+
+const Score = document.getElementById('score');
+
+function updateScore(){
+    let currentScore = snake.length-1;
+    Score.textContent = currentScore.toString().padStart(3, '0');
+}
+
+const HighScore = document.getElementById('highScore');
+
+function updateHighScore(){
+    HighScore.textContent = highscore.toString().padStart(3,'0');
 }
