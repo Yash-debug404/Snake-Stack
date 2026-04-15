@@ -12,34 +12,41 @@ MaximumSCORE=1000
 
 #function to list available usernames
 available(){ 
-	cut -d ']' -f2 "$File" | cut -d ' ' -f2 | sort | uniq | while read -r line; do
+	cut -d '|' -f1 "$File" | cut -d ' ' -f3 | sort | uniq | while read -r line; do
 		echo -e "	-> $line"
 	done
 }
 
 #used to filter by time(used in analytics)
 availableTime(){
-	local time line date ans start_time end_time
+	local time line date ans start_time end_time i
 	time=`cut -d '[' -f2 "$File" | cut -d ' ' -f1 | sort -rt '-' -k3,3 -k2,2 | uniq`			#extracting available dates with latest dates first
 	echo -e "=============================="
-	echo -e "	AVAILABLE DATES : "
+	echo -e "${BLUE}	AVAILABLE DATES : ${RESET}"
+	declare -a arr	#declaring array to store the date with indexes
+	i=0
 	for line in $time;do
-		echo "	-> $line"
+		arr+=($line) #appending dates to the array
+		((i++))
+		echo "	${i}-> $line"
 	done
+	echo  
 	echo -e "=============================="
-	read -p "Select date (YYYY-MM-DD) : " date
+	read -p "Select date (Enter number which is the index of the day you wanna choose) : " date
 
-	if ! echo "$time" | grep -qx "$date"; then
-        echo -e "${RED}Invalid date.${RESET}"
-        return 1
+	if [[ "$date" =~ [^0-9]+$ || -z "${arr[date]}" ]]; then  #checks if the number inputed fits the format
+        echo -e "${RED}Invalid input.${RESET}"
+        return 1	#returns to the main menu if incorrect
     fi
+	((date--))
+	read -p "Do you want to filter by time range for "${arr[date]}"? (y/n) : " ans
 
-	read -p "Do you want to filter by time range for $date? (y/n) : " ans
-	if [[ $ans =~ ^[yY]([eE][sS]?)?[[:space:]]*$ ]]; then
+	if [[ $ans =~ ^[yY]([eE][sS]?)?[[:space:]]*$ ]]; then  #the condition returns true for a variety of cases for yes not just y
 		echo -e "=============================="
-		echo -e "Available TIMES on $date :"
+		echo -e "Available TIMES on "${arr[date]}" :"
+
 		#extracting times on that date
-		grep "\[$date " "$File" | cut -d ']' -f1 | cut -d ' ' -f2 | sort -r -k1,1 -k2,2 -k3,3 | uniq | while read -r t; do
+		grep "\["${arr[date]}" " "$File" | cut -d ']' -f1 | cut -d ' ' -f2 | sort -r -k1,1 -k2,2 -k3,3 | uniq | while read -r t; do
 			echo "	-> $t"
 		done
 		echo -e "=============================="
@@ -48,12 +55,12 @@ availableTime(){
 
 		# Return as globals for later use
 
-		FILTER_DATE="$date"
+		FILTER_DATE="${arr[date]}"
 		FILTER_START="$start_time"
 		FILTER_END="$end_time"
 		FILTER_MODE="range"
 	else
-		FILTER_DATE="$date"
+		FILTER_DATE="${arr[date]}"
 		FILTER_START=""
 		FILTER_END=""
 		FILTER_MODE="date"
@@ -73,12 +80,12 @@ timeInRange() {
 analyseByname(){
 	local user ans ts rec_date rec_time
 	echo -e "=============================="
-	echo -e "    AVAILABLE USERNAMES : "
+	echo -e "${YELLOW}    AVAILABLE USERNAMES : ${RESET}"
 	available
 	echo -e "=============================="
 	read -p "Enter USERNAME : " user
 
-	if ! grep -qE "] $user \|" "$File"; then
+	if ! grep -qE "] $user \|" "$File"; then    #if the entered username is not in the file returning
         echo -e "${RED}Invalid username.${RESET}"
         return 1
     fi
@@ -92,13 +99,14 @@ analyseByname(){
 	else 
 		FILTER_MODE="none"
 	fi
+
 	grep -E "] $user \|" "$File" | while read -r line; do
-		#extract date and time
-		ts=$(echo $line | grep -oE "\[[^]]*\]" | sed 's/[][]//g')
-		rec_date=$(echo "$ts" | cut -d ' ' -f1)							#recorded date
+		
+		ts=$(echo $line | grep -oE "\[[^]]*\]" | sed 's/[][]//g')       #extract date and time in [date and time] format
+ 		rec_date=$(echo "$ts" | cut -d ' ' -f1)							#recorded date
 		rec_time=$(echo "$ts" | cut -d ' ' -f2)							#recorded time
 
-		case "$FILTER_MODE" in
+		case "$FILTER_MODE" in			#the following case filters the lines based on the filter selected 
 			date)
 				[[ "$rec_date" != "$FILTER_DATE" ]] && continue ;;
 			range)
@@ -107,7 +115,7 @@ analyseByname(){
 		esac
 
 		echo "$line"
-	done | awk -v user="$user" -v INT_MAX="$MaximumSCORE" '
+	done | awk -F'[|]' -v user="$user" -v INT_MAX="$MaximumSCORE" ' #INT_MAX is passed for min score calculation
 	function max(a,b){
 		if(a>b) return a;
 		else return b;
@@ -121,19 +129,21 @@ analyseByname(){
 		MIN=INT_MAX
 	}
 	{
-		score=$5+0
-		MAX = max(MAX,score)
-		MIN = min(MIN,score)
+		score=$2+0 #to get score as an integer
+		MAX = max(MAX,score)  #to get the max score
+		MIN = min(MIN,score)  #to get the min total score
 		sumSCORE += score;
-		sumTIME += $9+0;
+		sumTIME += $4+0; #to get duration as an integer
+		cause=$3;
+		gsub(/^[ \t]+|[ \t]+$/,"",cause); 	#triming cause whitespaces
 		count +=1;
-		if( $7=="WALL" ) countWALL += 1;
+		if( cause ~ /WALL/ ) countWALL += 1;
 	}
 	END {
 		if(count == 0){
 			print "No valid records found for the selected filter."
 			exit
-		}
+		} #adding a 28left padding for looks
 		printf "%-28s %s\n","User:",user
 		printf "%-28s %d\n","Total games:",count
 		printf "%-28s %d\n","Max score:",MAX
@@ -312,7 +322,7 @@ analyseENTIREfile(){
 Query(){
 		local user
 		echo -e "=============================="
-		echo -e "    AVAILABLE USERNAMES : "
+		echo -e "${YELLOW}    AVAILABLE USERNAMES : ${RESET}"
 		available
 		echo -e "=============================="
         read -p "Enter USERNAME : "  user
@@ -321,8 +331,9 @@ Query(){
 		echo ""
 
         if ! grep -qE "] $user \|" "$File"; then
-                echo -e "Invalid Username"
-				exit 1
+                echo -e "${RED}Invalid Username${RESET}"
+				echo ""
+				return 1
         fi
 
         echo -e "---- Records for $user ----"
@@ -353,7 +364,13 @@ Recent(){
 	local num
 	echo -e "=============================="
 	read -p "Number of lines you wanna view : " num
-	sort -rt ']' -k1,1 "$File" | head -n $num | less
+
+	if [[ ! "$num" =~ ^[0-9]+$ ]];then		#if input is purely not a number
+		echo -e "${RED}Please enter a valid number${RESET}"
+		return 1
+	fi
+
+	sort -rt ']' -k1,1 "$File" | head -n $num | less 
 	echo -e "Thank you for visiting"
 	echo -e "=============================="	
 }
@@ -372,14 +389,14 @@ analytics(){
 		1) analyseByname ;;
 		2) analyseByTimestamp ;;
 		3) analyseENTIREfile ;;
-		*) echo -e "${RED}Invalid option!${RESET}"
+		*) echo -e "${RED}Invalid option!${RESET}"; return  1;;
 	esac
 }
 
 
 delete(){
 	local choice user deleted_count confirm ts rec_date rec_time matched_str
-	tmp=$(mktemp)
+	tmp=$(mktemp) #making a temp. file
 	echo -e "=============================="
 	echo -e "	DELETE ENTRIES"
 	echo -e "=============================="
@@ -396,13 +413,20 @@ delete(){
 			available
 			echo -e "=============================="
 			read -p "Enter username : " user
-			deleted_count=$(grep -cE "\] $user \|" "$File")
-			echo ""
+			deleted_count=$(grep -cE "\] $user \|" "$File") #getting the count of entries of choosen user
+
+			if ! grep -qE "\] $user \|" "$File"; then
+				echo -e "${RED}No entries found for '$user'.${RESET}"
+				rm -f "$tmp"
+				return 1
+			fi
+			echo 
 			echo -e "${YELLOW}The following $deleted_count entries will be deleted for $user ${RESET}"
 			grep -E "\] $user \|" "$File"
 			read -p "Are you sure you want to delete these $deleted_count entries(y/n) : " confirm
+
 			if [[ $confirm =~ ^[yY]([eE][sS]?)?[[:space:]]*$ ]]; then
-				grep -vE "\] $user \|" "$File" > "$tmp" && mv "$tmp" "$File"
+				grep -vE "\] $user \|" "$File" > "$tmp" && mv "$tmp" "$File"  #deleting the lines
 				echo -e ""
 				echo -e "${GREEN}SUCCESSFULLY DELETED${RESET}"
 			else
@@ -419,23 +443,84 @@ delete(){
 				ts=$(echo "$line" | grep -oE "\[[^]]*\]" | sed 's/[][]//g')  #getting only the times
 				rec_date=$(echo "$ts" | cut -d ' ' -f1)				#recorded date
 				rec_time=$(echo "$ts" | cut -d ' ' -f2)				#recorded time
-				if timeInRange "$rec_time" "$FILTER_START" "$FILTER_END" ;then
-					matched_str+="$line"$'\n'
-				fi
-			done < <(grep -E "\[$FILTER_DATE " "$File")
-			
+
+				case $FILTER_MODE in 	# the case filters all the lines to be deleted in append them to matched_str
+					date)
+						[[ "$rec_date" != "$FILTER_DATE" ]] && continue;;
+					range)
+						[[ "$rec_date" != "$FILTER_DATE" ]] && continue;
+						timeInRange "$rec_time" "$FILTER_START" "$FILTER_END" || continue;;
+				esac
+
+				matched_str+="$line"$'\n'
+			done < <(grep -E "\[$FILTER_DATE " "$File")  
+
+			if [[ -z "$matched_str" ]]; then		#if string is empty
+				echo -e "${RED}No entries found for the selected filter.${RESET}"
+				rm -f "$tmp"
+				return 1
+			fi
+
+			deleted_count=$(echo "$matched_str" | grep -c .)
+			echo -e "${YELLOW}The following $deleted_count lines will be deleted.${RESET}"
+			echo "$matched_str"
+			read -p "Are you sure you want to delete these $deleted_count entries(y/n) : " confirm
+			if [[ $confirm =~ ^[yY]([eE][sS]?)?[[:space:]]*$ ]]; then
+				while read -r line; do
+					ts=$(echo "$line" | grep -oE "\[[^]]*\]" | sed 's/[][]//g')  #getting only the times
+					rec_date=$(echo "$ts" | cut -d ' ' -f1)				#recorded date
+					rec_time=$(echo "$ts" | cut -d ' ' -f2)				#recorded time
+					keep=1
+					case $FILTER_MODE in
+						date)
+							[[ "$rec_date" == "$FILTER_DATE" ]] && keep=0;;
+						range)
+							if [[ "$rec_date" == "$FILTER_DATE" ]]; then
+        						timeInRange "$rec_time" "$FILTER_START" "$FILTER_END" && keep=0
+    						fi ;;
+					esac
+
+					[[ $keep -eq 1 ]] && echo "$line"
+				done < "$File" > "$tmp" && mv "$tmp" "$File"
+				echo -e "${GREEN}SUCCESSFULLY DELETED${RESET}"
+			else 
+				echo -e "${CYAN}DELETION ABORTED${RESET}" 
+				rm -f "$tmp"
+			fi
+			;;
+		3)
+			valid_pattern='^\[[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\] .* \| [0-9]+ \| [^"]+ \| [0-9]+$' #all lines statisfying [YYYY:MM:DD HH:MM:SS] NAME | score | cause | duration
+			deleted_pattern=$(grep -cvE "$valid_pattern" "$File")
+
+			if [[ $deleted_pattern -eq 0 ]];then
+				echo -e "${GREEN}No Invalid entries.File is clean!${RESET}"
+				rm -f "$tmp"
+				return 0
+			fi
+
+			echo -e ""
+			echo -e "${YELLOW}The following $deleted_pattern malformed entries will be deleted:${RESET}"
+			grep -vE "$valid_pattern" "$File"
+			echo -e ""
+			read -p "Are you sure you want to delete these $deleted_pattern malformed entries? (y/n) : " confirm
+
+			if [[ $confirm =~ ^[yY]([eE][sS]?)?[[:space:]]*$ ]]; then
+				grep -E "$valid_pattern" "$File" > "$tmp" && mv "$tmp" "$File"
+				echo -e "${GREEN}Successfully deleted $deleted_pattern malformed entries.${RESET}"
+			else
+				echo -e "${CYAN}Deletion cancelled.${RESET}"
+				rm -f "$tmp"
+			fi
 			;;
 
-
-		*) echo -e "${RED}Invalid option!${RESET}"; exit ;;
+		*) echo -e "${RED}Invalid option!${RESET}"; return 1 ;;
 	esac
 }
-
-
 
 #for log rotation
 
 Rotation(){
+	local backup="backup_$File"
 	echo -e "=============================="
 	echo ""
 	printf "Backing up history.txt"
@@ -448,7 +533,7 @@ Rotation(){
 	printf "%bSUCCESSFULLY COMPLETED%b\n" "$GREEN" "$RESET"
 	echo ""
 	printf "Updating history.txt"
-	for i in {1..7}; do
+	for i in {1..7}; do #for creating the animation effect
 		printf "."
 		sleep 0.5
 	done
@@ -456,8 +541,8 @@ Rotation(){
 	echo ""
 	printf "%bSUCCESSFULLY COMPLETED,history.txt now contains only the latest 10 enteries%b\n" "$GREEN" "$RESET"
 	echo ""
-	cp history.txt backup_history.txt
-	head -n5 "backup_$File" > history.txt
+	cp "$File" "$backup" 	#copying the history.txt to backup_history.txt
+	tail -n10 "$backup" > "$File"  #appending the recent 10 lines to history.txt
 }
 
 #view by sorted timestamp
@@ -471,7 +556,7 @@ viewTime(){
 	case $ans in
 		1) sort -t ' ' -k1,1 "$File" | less ;;
 		2) sort -rt ' ' -k1,1 "$File" | less ;;
-		*) echo -e "${RED}Invalid option!!${RESET}";exit ;;
+		*) echo -e "${RED}Invalid option!!${RESET}";return 1;;
 	esac
 	echo -e "=============================="
 	echo -e "${CYAN}Thanks for visiting${RESET}"
@@ -479,6 +564,7 @@ viewTime(){
 
 
 #view sorted history
+
 viewSort(){
 	local ans sorttt
 	echo -e "=============================="
@@ -495,42 +581,53 @@ viewSort(){
 		case $sorttt in
 			1) sort -t ' ' -k3,3 "$File" | less ;;
 			2) viewTime ;;
-			3) sort -rnt ' ' -k5,5 "$File" | less ;;
-			4) sort -rnt ' ' -k9,9 "$File" | less ;;
-			*) echo -e "${RED}Invalid option!!${RESET}"; exit ;;
+			3) sort -rnt '|' -k2,2 "$File" | less ;;
+			4) sort -rnt '|' -k4,4 "$File" | less ;;
+			*) echo -e "${RED}Invalid option!!${RESET}"; return 1 ;;
 		esac
 	else 
 		viewTime
 	fi
 }
 
+#function to exit the loop
+EXIT(){
+	read -p "Are you sure you want to exit? (y/n) : " ex
+	[[ $ex =~ ^[yY] ]] && echo -e "${RED}EXITED${RESET}" && exit 0 
+	return 1
+}
 
 if [[ ! -s "$File" ]];then
 	echo -e "History.txt is missing or empty"
 	exit 1
 fi
 
-echo -e "=============================="
-echo -e "   SNAKE GAME - MENU"
-echo -e "=============================="
-echo -e "1. Query by user name"
-echo -e "2. View recent games "
-echo -e "3. View analytics"
-echo -e "4. Delete entries"
-echo -e "5. Log rotation"
-echo -e "6. view by sorting"
-echo -e "7. Exit"
-echo -e "=============================="
+sed -i 's/\r//g' "$File"
 
-read -p "What's on your mind today? : " choose
+while :;do								#to make the main menu loop, : is a command that always returns true...true can also be used
+	
+	echo -e "=============================="
+	echo -e "${GREEN}   SNAKE GAME - MENU${RESET}"
+	echo -e "=============================="
+	echo -e "1. Query by username"
+	echo -e "2. View recent games "
+	echo -e "3. View analytics"
+	echo -e "4. Delete entries"
+	echo -e "5. Log rotation"
+	echo -e "6. view by sorting"
+	echo -e "7. Exit"
+	echo -e "=============================="
 
-case $choose in
-	1) Query ;;
-	2) Recent ;;
-	3) analytics ;;
-	4) delete ;;
-	5) Rotation ;;
-	6) viewSort ;;
-	7) Exit ;;
-	*) echo -e "${RED}Invalid option!${RESET}";;
-esac
+	read -p "What's on your mind today? : " choose
+
+	case $choose in
+		1) Query ;;
+		2) Recent ;;
+		3) analytics ;;
+		4) delete ;;
+		5) Rotation ;;
+		6) viewSort ;;
+		7) EXIT ;;
+		*) echo -e "${RED}Invalid option!${RESET}";;
+	esac
+done
