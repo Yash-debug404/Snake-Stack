@@ -1,2 +1,9 @@
-.vscode/
+venv/
 __pycache__/
+*.pyc
+*.pyo
+*.pyd
+.*.swp
+*.swp
+.env
+.vscode/

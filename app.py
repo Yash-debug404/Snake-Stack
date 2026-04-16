@@ -7,6 +7,11 @@ def yaku():
     return send_from_directory("static" , "index.html")
 
 
+@app.route("/<path:filename>")
+def static_files(filename):
+    return send_from_directory("static", filename)
+
+
 @app.route("/save_score" , methods=['POST'])
 def validate():
     data = request.get_json()

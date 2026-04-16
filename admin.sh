@@ -12,7 +12,7 @@ MaximumSCORE=1000
 
 #function to list available usernames
 available(){ 
-	cut -d '|' -f1 "$File" | cut -d ' ' -f3 | sort | uniq | while read -r line; do
+	cut -d '|' -f1 "$File" | cut -d ' ' -f3- | sort | uniq | while read -r line; do
 		echo -e "	-> $line"
 	done
 }
@@ -20,7 +20,7 @@ available(){
 #used to filter by time(used in analytics)
 availableTime(){
 	local time line date ans start_time end_time i
-	time=`cut -d '[' -f2 "$File" | cut -d ' ' -f1 | sort -rt '-' -k3,3 -k2,2 | uniq`			#extracting available dates with latest dates first
+	time=`cut -d '[' -f2 "$File" | cut -d ' ' -f1 | sort -rt '-' -k1,1 -k2,2 -k3,3 | uniq`			#extracting available dates with latest dates first
 	echo -e "=============================="
 	echo -e "${BLUE}	AVAILABLE DATES : ${RESET}"
 	declare -a arr	#declaring array to store the date with indexes
@@ -46,7 +46,7 @@ availableTime(){
 		echo -e "Available TIMES on "${arr[date]}" :"
 
 		#extracting times on that date
-		grep "\["${arr[date]}" " "$File" | cut -d ']' -f1 | cut -d ' ' -f2 | sort -r -k1,1 -k2,2 -k3,3 | uniq | while read -r t; do
+		grep "\["${arr[date]}" " "$File" | cut -d ']' -f1 | cut -d ' ' -f2 | sort -rt '-' -k1,1 -k2,2 -k3,3 | uniq | while read -r t; do
 			echo "	-> $t"
 		done
 		echo -e "=============================="
