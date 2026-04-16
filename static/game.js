@@ -83,7 +83,7 @@ const FOOD_TYPES = {
         grow: 0,
         shrink: 2,
         effect: "none",
-        lifetime: 6000
+        lifetime: 5000
     }
 };
 
@@ -138,6 +138,18 @@ function updateFood(){
         if(food.size<1) food.size+=0.05;
         else food.size=1;
     });
+}
+
+// to increase speed of snake with length
+function updateSpeed(){
+    // 80ms = max speed cap at length of 256
+    let speed = Math.max(80, 200 - Math.log2(snake.length)*15);
+
+    if(speed !== gameSpeed){
+        gameSpeed = speed;
+        clearInterval(gameInterval);
+        gameInterval = setInterval(game, gameSpeed);
+    }
 }
 
 function applyFoodEffect(food){
@@ -247,6 +259,9 @@ function snakechalna() {
         break;
     }
   }
+
+  updateSpeed(); //updating speed of snake
+
   if(!ateFood){
     snake.pop();
   }
@@ -367,7 +382,7 @@ function gameOver(score, hs, causeOfDeath) {
     document.getElementById("cause").innerText = "Cause: " + causeOfDeath;
     document.getElementById("duration").innerText = "Time Survived: " + duration + "s";
 
-  // sendScore(score, highscore ,causeOfDeath, duration);
+    sendScore(score, causeOfDeath, duration, username);
     
     gameOverModal.show();
 }
@@ -395,4 +410,34 @@ const HighScore = document.getElementById('highScore');
 
 function updateHighScore(){
     HighScore.textContent = highscore.toString().padStart(3,'0');
+}
+
+async function sendScore(sc, cause, dur, username) {
+  try {
+    const response = await fetch("http://127.0.0.1:5000/save_score", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify({
+        name: username,
+        score: sc,
+        cause: cause,
+        duration: dur
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Server error: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    console.log("Score saved successfully:", data);
+    return data;
+
+  } catch (error) {
+    console.error("Failed to save score:", error.message);
+    return null;
+  }
 }
