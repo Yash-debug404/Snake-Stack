@@ -169,6 +169,7 @@ function applyFoodEffect(food){
 }
 
 document.addEventListener("keydown", (e) => {
+    console.log(e.code);
     switch(e.code){
         case "KeyW":
         case "ArrowUp":
@@ -339,7 +340,7 @@ function startGame(hs) {
                 if(gameStarted && !initial){
                 spawnFood();
                 spawnInterval = setInterval(spawnFood,4000);
-                gameInterval = setInterval(game,gameSpeed);
+                // gameInterval = setInterval(game,gameSpeed);
                 initial = true;
             }
                 break;

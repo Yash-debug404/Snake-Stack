@@ -6,10 +6,19 @@
   <title>Snake Stack 315</title>
   <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
 </head>
 
 <body class="bg-dark text-white d-flex align-items-center justify-content-center vh-100">
 
+  <!--Decorating border-->
+  <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+
+  <!--particles-->
+  <div class="particles" id="particles"></div>
   <!--  Landing Screen  -->
   <div id="landingScreen" class="text-center">
     <h1 class="display-3 fw-bold mb-4">🐍 Snake Stack</h1>
@@ -98,6 +107,23 @@
     <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script src="game.js"></script>
-
+   <!--for background particle animation-->
+  <script>
+    /* ── PARTICLES ── */
+    const pContainer = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `
+        left: ${Math.random() * 100}%;
+        width: ${Math.random() * 3 + 1}px;
+        height: ${Math.random() * 3 + 1}px;
+        animation-duration: ${Math.random() * 15 + 8}s;
+        animation-delay: ${Math.random() * 10}s;
+        background: ${Math.random() > 0.5 ? '#00ff88' : '#00e5ff'};
+      `;
+      pContainer.appendChild(p);
+    }
+  </script> 
 </body>
 </html>
