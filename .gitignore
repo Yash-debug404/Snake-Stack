@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 venv/
 __pycache__/
 *.pyc
@@ -7,3 +8,7 @@ __pycache__/
 *.swp
 .env
 .vscode/
+=======
+__pycache__/
+venv/
+>>>>>>> frontend

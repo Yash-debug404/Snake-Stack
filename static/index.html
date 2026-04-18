@@ -1,8 +1,143 @@
-<html>
-	<head>
-	<title>Test</title>
-	</head>
-	<body>
-	<p>Test!</p>
-	</body>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Snake Stack 315</title>
+  <link  rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-dark text-white d-flex align-items-center justify-content-center vh-100">
+
+  <!--Decorating border-->
+  <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+
+  <!--particles-->
+  <div class="particles" id="particles"></div>
+  <!--  Landing Screen  -->
+  <div id="landingScreen" class="text-center">
+    <p class="title-version">ERROR315 PRESENTS</p>
+    <h1 class="game-title">Snake Glitch</h1>
+    <p class="mb-4">Stack your snake. Survive. Dominate.</p>
+    <button class="btn btn-success btn-lg px-4" onclick="openStartModal()">
+      Start Game
+    </button>
+  </div>
+
+    <!--  Game Screen (hidden initially)  -->
+  <!-- <div id="gameScreen" class="text-center d-none">
+    <h2 id="instruction_text">Press SPACEBAR to start</h2>
+    <img id="logo" src="images/snake_logo.png" alt="snake-logo">
+  </div> -->
+
+  <div id="gameScreen" class="text-center d-none">
+      <div class="game-border-1">
+        <div class="game-border-2">
+          <div class="game-border-3">
+            <div id="board">
+              <h2 id="instruction-text">Press SPACEBAR to start</h2>
+              <img id="logo" src="images/snake_logo.png" alt="snake-logo">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!--  Game Board (comes on pressing spacebar on gameScreen)  -->
+  <div id="gameBoard" class="text-center d-none">
+    <h1 class="mb-3">Snake Stack </h1>
+    <div>
+      <div class="scores">
+        <h2 id="score">000</h2>
+        <h2 id="highScore">000</h2>
+      </div>
+      <canvas id="gameCanvas" width="500" height="500"></canvas>
+    </div>
+  </div>
+
+
+  <!-- Start Modal (Rules + Name) -->
+  <div class="modal fade" id="startModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content bg-dark text-white">
+        <div class="modal-header">
+          <h5 class="modal-title">Game Rules</h5>
+        </div>
+
+        <div class="modal-body">
+          <p><strong>Enter your name:</strong></p>
+          <input type="text" id="username" class="form-control mb-3" placeholder="Player name">
+
+          <p><strong>Rules:</strong></p>
+          <ul>
+            <li>CONTROL the snake with arrow keys or WASD</li>
+            <li>Eat food to GROW:
+                <ul>
+			  <li>Carrot 🥕 -> +1</li>
+		    <li>Pumpkin Pie 🎃 -> +3</li>
+		    <li>Golden Apple <span class="golden_apple">🍎</span> -> Immunity (10s)</li>
+		    <li>H16 Mess Food 👽 -> -2</li>
+                </ul>
+            <li>GAME ENDS if you hit a wall or your score goes non-positive or collide with yourself (unless immune)</li>
+                </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-success" onclick="enterGame()">Enter Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+    <!-- Game Over Modal (Score + Highest Score + Cause of Death + Duration) -->
+  <div class="modal fade" id="gameOverModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content bg-dark text-white">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modal-title"></h5>
+        </div>
+        <div class="modal-body">
+          <p id="finalScore"></p>
+          <p id="highestScore"></p>
+          <p id="cause"></p>
+          <p id="duration"></p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" onclick="restartGame()">Play Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+    <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="game.js"></script>
+   <!--for background particle animation-->
+  <script>
+    /* ── PARTICLES ── */
+    const pContainer = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `
+        left: ${Math.random() * 100}%;
+        width: ${Math.random() * 3 + 1}px;
+        height: ${Math.random() * 3 + 1}px;
+        animation-duration: ${Math.random() * 15 + 8}s;
+        // animation-delay: ${Math.random() * 2}s;
+        background: ${Math.random() > 0.5 ? '#00ff88' : '#00e5ff'};
+      `;
+      pContainer.appendChild(p);
+    }
+  </script> 
+</body>
 </html>
