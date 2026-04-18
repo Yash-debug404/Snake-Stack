@@ -273,32 +273,111 @@ function draw(){
 
     //Snake
     snake.forEach((part,index) => {
-    if (index === 0) {
+        
+        //coordinates of head
+        let centerX = part.x + box/2;
+        let centerY = part.y + box/2;
+
+        //colour system
+        let headColour = isImmune?"#00E5FF":"#00FF00";
+        let bodyColour = isImmune?"#00FFFF":"#32CD32";
+        
+        if (index === 0) {
         //head
-        cxt.fillStyle = "lime";
+        cxt.fillStyle = headColour;
+
+        //glow when immune
+        if(isImmune){
+            cxt.shadowColor = "#00FFFF";
+            cxt.shadowBlur = 15;
+        }
 
         cxt.beginPath();
         cxt.arc(
-            part.x + box/2,  // center x
-            part.y + box/2,  // center y
-            box/2,           // radius
+            centerX,  // center x
+            centerY,  // center y
+            box/2,    // radius
             0,
             Math.PI * 2
         );
         cxt.fill();
 
+        cxt.shadowBlur = 0;
+
         cxt.lineWidth = 2;
         cxt.strokeStyle = "black";
         cxt.stroke();
+
+        //EYES
+        cxt.fillStyle = "white";
+
+        let offsetX = 5;
+        let offsetY = 5;
+
+        if (direction === "Right") {
+            cxt.beginPath();
+            cxt.arc(centerX + offsetX, centerY - offsetY, 4, 0, Math.PI * 2);
+            cxt.arc(centerX + offsetX, centerY + offsetY, 4, 0, Math.PI * 2);
+        }
+        else if (direction === "Left") {
+            cxt.beginPath();
+            cxt.arc(centerX - offsetX, centerY - offsetY, 4, 0, Math.PI * 2);
+            cxt.arc(centerX - offsetX, centerY + offsetY, 4, 0, Math.PI * 2);
+        }
+        else if (direction === "Up") {
+            cxt.beginPath();
+            cxt.arc(centerX + offsetX, centerY - offsetY, 4, 0, Math.PI * 2);
+            cxt.arc(centerX - offsetX, centerY - offsetY, 4, 0, Math.PI * 2);
+        }
+        else if (direction === "Down") {
+            cxt.beginPath();
+            cxt.arc(centerX + offsetX, centerY + offsetY, 4, 0, Math.PI * 2);
+            cxt.arc(centerX - offsetX, centerY + offsetY, 4, 0, Math.PI * 2);
+        }
+        cxt.fill();
+
+        cxt.fillStyle = "black";
+
+        if (direction === "Right") {
+            cxt.beginPath();
+            cxt.arc(centerX + offsetX, centerY - offsetY, 2, 0, Math.PI * 2);
+            cxt.arc(centerX + offsetX, centerY + offsetY, 2, 0, Math.PI * 2);
+        }
+        else if (direction === "Left") {
+            cxt.beginPath();
+            cxt.arc(centerX - offsetX, centerY - offsetY, 2, 0, Math.PI * 2);
+            cxt.arc(centerX - offsetX, centerY + offsetY, 2, 0, Math.PI * 2);
+        }
+        else if (direction === "Up") {
+            cxt.beginPath();
+            cxt.arc(centerX + offsetX, centerY - offsetY, 2, 0, Math.PI * 2);
+            cxt.arc(centerX - offsetX, centerY - offsetY, 2, 0, Math.PI * 2);
+        }
+        else if (direction === "Down") {
+            cxt.beginPath();
+            cxt.arc(centerX + offsetX, centerY + offsetY, 2, 0, Math.PI * 2);
+            cxt.arc(centerX - offsetX, centerY + offsetY, 2, 0, Math.PI * 2);
+        }
+        cxt.fill();
     }
+
     else {
         // body
-        cxt.fillStyle = "yellow";
-        cxt.fillRect(part.x, part.y, box, box);
+        cxt.fillStyle = bodyColour;
+        
+        cxt.beginPath();
+        cxt.roundRect(part.x, part.y, box, box, 6); //for rounded body segments
+        cxt.fill();
 
-        cxt.lineWidth = 1;
-        cxt.strokeStyle = "black";
-        cxt.strokeRect(part.x, part.y, box, box);
+        cxt.lineWidth = 2;
+        if(!isImmune){
+            cxt.strokeStyle = "#52E647";
+        }
+        else{ 
+            cxt.strokeStyle = "#66f5f5";
+        }
+        cxt.stroke();
+
     }
     });
 
@@ -376,6 +455,14 @@ function gameOver(score, hs, causeOfDeath) {
 
     const duration = Math.floor((Date.now() - startTime) / 1000);
     highscore = (score>hs)?score:hs;
+
+    let gameOverMessage = document.getElementById("modal-title");
+    if(score<=hs){
+        gameOverMessage.innerHTML = "Game Over💀";
+    }
+    else {
+        gameOverMessage.innerHTML = "New Highscore🎉";
+    }
 
     document.getElementById("finalScore").innerText = "Score: " + score;
     document.getElementById("highestScore").innerText = "Highest Score: " + highscore;

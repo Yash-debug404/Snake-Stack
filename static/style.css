@@ -1,7 +1,7 @@
 body {
-  background: radial-gradient(circle at top, #1a1a1a, #000);
+  background: radial-gradient(circle at top, #0a2a2a, #000);
   color: white;
-  font-family: 'Segoe UI';
+  font-family: 'Segoe UI', sans-serif;
 }
 
 /* Landing screen styling */
@@ -33,15 +33,22 @@ canvas {
 }
 
 #logo {
-  size: 100;
+  width: 250px;
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  mix-blend-mode: screen;
 }
 
 #instruction-text {
   position: absolute;
-  top: 60%;
-  color: #333;
+  top: 73%;
+  left: 12%;
+  color: #39ff14;
+  text-shadow: 0 0 8px #39ff14, 0 0 20px #39ff14, 0 0 40px #39ff14;
   width: 300px;
-  text-align: center;
   text-transform: capitalize;
   padding: 30px;
   margin: 0;
@@ -65,5 +72,34 @@ canvas {
 
 #highScore {
   color: #d8ddca;
-  /* display: none; */
+}
+
+#board {
+  border-radius: 100px;
+  display: grid;
+  grid-template-columns: repeat(20, 20px);
+  grid-template-rows: repeat(20, 20px);
+  margin: 5px;
+  background-color: #071a1a;
+  position: relative;
+}
+
+.game-border-1 {
+  border: #0a2a2a solid 10px;
+  border-radius: 30px;
+  box-shadow: inset 0 0 0 10px #0a2a2a;
+}
+
+.game-border-2 {
+  border: #00e5cc solid 8px;
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 10px #00e5cc;
+}
+
+.game-border-3 {
+  border: #050f1a solid 30px;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 5px #050f1a;
+  background-color: #071a1a;
+  position: relative;
 }
