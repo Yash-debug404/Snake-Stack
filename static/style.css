@@ -12,7 +12,7 @@
 /* fullsceen*/
 html,body {
   height: 100%;
-  background: radial-gradient(circle at top, #1a1a1a, #000);
+  background: radial-gradient(circle at center, #000, #071406);
   color: white;
   font-family: 'Share Tech Mono','Segoe UI';
   z-index: 99;
@@ -78,7 +78,7 @@ body::after {
 }
 .particle {
   position: absolute;
-  width: 30px; height: 50px;
+  width: 10px; height: 10px;
   border-radius: 50%;
   background: var(--neon-green);
   animation: floatUp linear infinite;
@@ -91,6 +91,56 @@ body::after {
   100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
 }
 
+/* text above title */
+.title-version {
+  position: relative;
+  font-size: 0.75em;
+  color: var(--neon-green);
+  font-weight: 900;
+  opacity: 0.6;
+  letter-spacing: 0.35em;
+  margin-bottom: 8px;
+  right:20px;
+}
+
+/*main title*/
+.game-title {
+  font-size: 4em;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  margin-bottom: 12px;
+
+  /*gradient text */
+  background: linear-gradient(135deg,var(--neon-green) 0% , var(--neon-cyan) 50% , var(--neon-green) 100%);
+   -webkit-background-clip: text;
+   -webkit-text-fill-color: transparent;
+  background-size: 200% 200%;
+  animation: titleCOLORANIM 4s ease-in-out infinite;
+}
+
+/* shimmer moves the gradient left to right */
+@keyframes titleCOLORANIM{
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 100%; }
+  100% { background-position: 0% 50%; }
+}
+/* glitch effect on hover */
+.game-title:hover {
+  animation: glitch 0.4s steps(1) infinite;
+}
+/*glitch animation*/
+@keyframes glitch {
+  0%  { text-shadow: 3px 0 var(--neon-purple), -3px 0 var(--neon-cyan); }
+  25% { text-shadow: -3px 0 var(--neon-purple), 3px 0 var(--neon-cyan); transform: skew(-1deg); }
+  50% { text-shadow: 3px 3px var(--neon-orange), -3px -3px var(--neon-purple); }
+  75% { text-shadow: -3px 0 var(--neon-cyan), 3px 0 var(--neon-orange); transform: skew(1deg); }
+  100%{ text-shadow: none; transform: skew(0); }
+}
+
+.mb-4{
+  color:#ffff;
+  text-shadow: 1px 1px 1px var(--neon-green);
+}
 /* Landing screen styling */
 #landingScreen h1 {
   text-shadow: 0 0 20px #28a745;

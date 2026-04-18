@@ -21,7 +21,8 @@
   <div class="particles" id="particles"></div>
   <!--  Landing Screen  -->
   <div id="landingScreen" class="text-center">
-    <h1 class="display-3 fw-bold mb-4">🐍 Snake Stack</h1>
+    <p class="title-version">ERROR315 PRESENTS</p>
+    <h1 class="game-title">Snake Glitch</h1>
     <p class="mb-4">Stack your snake. Survive. Dominate.</p>
     <button class="btn btn-success btn-lg px-4" onclick="openStartModal()">
       Start Game
@@ -119,7 +120,7 @@
         width: ${Math.random() * 3 + 1}px;
         height: ${Math.random() * 3 + 1}px;
         animation-duration: ${Math.random() * 15 + 8}s;
-        animation-delay: ${Math.random() * 10}s;
+        // animation-delay: ${Math.random() * 2}s;
         background: ${Math.random() > 0.5 ? '#00ff88' : '#00e5ff'};
       `;
       pContainer.appendChild(p);
