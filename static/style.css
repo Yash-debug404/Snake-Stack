@@ -1,9 +1,147 @@
-body {
-  background: radial-gradient(circle at top, #0a2a2a, #000);
-  color: white;
-  font-family: 'Segoe UI', sans-serif;
+
+/* defining colour variables */
+:root {
+  --neon-green: #00ff88;
+  --neon-cyan: #00e5ff;
+  --neon-purple: #c800ff;
+  --neon-orange: #ff6a00;:
+  --dark-bg: #050510;
+  --panel-bg: rgba(0, 255, 136, 0.03);
+  --grid-color: rgba(0, 255, 136, 0.06);
 }
 
+/* fullsceen*/
+html,body {
+  height: 100%;
+  background: radial-gradient(circle at center, #000, #071406);
+  color: white;
+  font-family: 'Share Tech Mono','Segoe UI';
+  z-index: 99;
+}
+
+/* drawing background grid lines */
+body::before{
+  content:'';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: gridDrift 20s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+/* animating the grid lines */
+@keyframes gridDrift {
+  from { background-position: 0 0; }
+  to   { background-position: 50px 50px; }
+}
+
+/* adding a suttle ruling effect*/
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0,0,0,0.25) 0px,
+    rgba(0,0,0,0.25) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* corner border*/
+.corner {
+  position:fixed;
+  width :60px ; height: 60px;
+  border-color: var(--neon-cyan);
+  border-style: solid;
+  opacity: 0.5;
+  z-index: 2;
+}
+
+.corner-tl{ top:20px; left: 20px ; border-width: 2px 0 0 2px;}
+.corner-tr{ top:20px ; right: 20px; border-width: 2px 2px 0 0;}
+.corner-bl{ bottom:20px ; left: 20px ; border-width: 0 0 2px 2px;}
+.corner-br{ bottom:20px ; right: 20px; border-width: 0 2px 2px 0;}
+
+/* ── PARTICLE DOTS ── */
+.particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.particle {
+  position: absolute;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  animation: floatUp linear infinite;
+  opacity: 0;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(110vh) scale(0); opacity: 0; }
+  10%  { opacity: 0.8; }
+  90%  { opacity: 0.4; }
+  100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+}
+
+/* text above title */
+.title-version {
+  position: relative;
+  font-size: 0.75em;
+  color: var(--neon-green);
+  font-weight: 900;
+  opacity: 0.6;
+  letter-spacing: 0.35em;
+  margin-bottom: 8px;
+  right:20px;
+}
+
+/*main title*/
+.game-title {
+  font-size: 4em;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  margin-bottom: 12px;
+
+  /*gradient text */
+  background: linear-gradient(135deg,var(--neon-green) 0% , var(--neon-cyan) 50% , var(--neon-green) 100%);
+   -webkit-background-clip: text;
+   -webkit-text-fill-color: transparent;
+  background-size: 200% 200%;
+  animation: titleCOLORANIM 4s ease-in-out infinite;
+}
+
+/* shimmer moves the gradient left to right */
+@keyframes titleCOLORANIM{
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 100%; }
+  100% { background-position: 0% 50%; }
+}
+/* glitch effect on hover */
+.game-title:hover {
+  animation: glitch 0.4s steps(1) infinite;
+}
+/*glitch animation*/
+@keyframes glitch {
+  0%  { text-shadow: 3px 0 var(--neon-purple), -3px 0 var(--neon-cyan); }
+  25% { text-shadow: -3px 0 var(--neon-purple), 3px 0 var(--neon-cyan); transform: skew(-1deg); }
+  50% { text-shadow: 3px 3px var(--neon-orange), -3px -3px var(--neon-purple); }
+  75% { text-shadow: -3px 0 var(--neon-cyan), 3px 0 var(--neon-orange); transform: skew(1deg); }
+  100%{ text-shadow: none; transform: skew(0); }
+}
+
+.mb-4{
+  color:#ffff;
+  text-shadow: 1px 1px 1px var(--neon-green);
+}
 /* Landing screen styling */
 #landingScreen h1 {
   text-shadow: 0 0 20px #28a745;
@@ -20,10 +158,14 @@ canvas {
   border: 2px solid #28a745;
   box-shadow: 0 0 20px rgba(40, 167, 69, 0.7);
   border-radius: 5px;
+  z-index: 10;
 }
 
 /* Smooth transitions */
-#landingScreen, #gameBoard {
+#landingScreen {
+  transition: all 0.5s ease;
+}
+#gameBoard{
   transition: all 0.5s ease;
 }
 

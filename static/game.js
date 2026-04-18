@@ -181,6 +181,7 @@ function applyFoodEffect(food){
 }
 
 document.addEventListener("keydown", (e) => {
+    console.log(e.code);
     switch(e.code){
         case "KeyW":
         case "ArrowUp":
