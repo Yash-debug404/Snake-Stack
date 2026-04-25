@@ -180,45 +180,62 @@ function applyFoodEffect(food){
     updateScore();
 }
 
+let ISdirectionChanged=false;
+
 document.addEventListener("keydown", (e) => {
-    console.log(e.code);
+
+    if(ISdirectionChanged) return;
+
     switch(e.code){
         case "KeyW":
         case "ArrowUp":
             if(direction != "Down"){
                 direction = "Up";
+                ISdirectionChanged=true;
                 break;
             }
+            ISdirectionChanged=true;
             break;
 
         case "KeyS":
         case "ArrowDown":
             if(direction != "Up"){
                 direction = "Down";
+                ISdirectionChanged=true;
                 break;
             }
+            ISdirectionChanged=true;
             break;
 
         case "KeyA":
         case "ArrowLeft":
             if(direction != "Right"){
                 direction = "Left";
+                ISdirectionChanged=true;
                 break;
             }
+            ISdirectionChanged=true;
             break;
 
         case "KeyD":
         case "ArrowRight":
             if(direction != "Left"){
                 direction = "Right";
+                ISdirectionChanged=true;
                 break;
             }
+            ISdirectionChanged=true;
             break;
         }
+    // console.log(e.code)
+    setTimeout(()=>{
+        ISdirectionChanged=false;
+    },gameSpeed);
 });
 
 function snakechalna() {
   let head = {...snake[0]};
+  console.log(direction)
 
   if (direction === "Left") head.x -= box;
   if (direction === "Right") head.x += box;
@@ -419,8 +436,8 @@ function startGame(hs) {
     direction = "Right";
 
     document.addEventListener("keydown", (e) => {
+        if(initial) return;
         switch(e.code){
-            
             case "Space":
                 
                 startTime = Date.now();

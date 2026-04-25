@@ -5,8 +5,8 @@
   --neon-cyan: #00e5ff;
   --neon-purple: #c800ff;
   --neon-orange: #ff6a00;
-  --dark-bg: #050510;
-  --panel-bg: rgba(0, 255, 136, 0.03);
+  --head-green: #00FF00;
+  --canva-back:rgba(40, 167, 69, 0.7);
   --grid-color: rgba(0, 255, 136, 0.06);
 }
 
@@ -16,7 +16,7 @@ html,body {
   background: radial-gradient(circle at center, #000, #071406);
   color: white;
   font-family: 'Share Tech Mono','Segoe UI';
-  z-index: 99;
+  z-index: 0;
 }
 
 /* drawing background grid lines */
@@ -51,7 +51,7 @@ body::after {
     transparent 3px
   );
   pointer-events: none;
-  z-index: 1;
+  z-index: -1;
 }
 
 /* corner border*/
@@ -76,6 +76,7 @@ body::after {
   pointer-events: none;
   z-index: 1;
   overflow: hidden;
+  z-index:0;
 }
 .particle {
   position: absolute;
@@ -84,6 +85,7 @@ body::after {
   background: var(--neon-green);
   animation: floatUp linear infinite;
   opacity: 0;
+  z-index: inherit;
 }
 @keyframes floatUp {
   0%   { transform: translateY(110vh) scale(0); opacity: 0; }
@@ -142,6 +144,23 @@ body::after {
   color:#ffff;
   text-shadow: 1px 1px 1px var(--neon-green);
 }
+
+/*canva screen title text*/
+.canva-title{
+  background: linear-gradient(135deg,var(--canva-back) 0% , var(--head-green) 50%,var(--canva-back) 100%);
+   -webkit-background-clip: text;
+   -webkit-text-fill-color: transparent;
+  font-weight: 900;
+  font-size: 2.5em;
+  margin-bottom: 0px;
+  filter: drop-shadow(2px 2px 2px var(--canva-back));
+}
+/* glitch effect on hover */
+.canva-title:hover {
+  animation: glitch 0.4s steps(1) infinite;
+}
+
+
 /* Landing screen styling */
 #landingScreen h1 {
   text-shadow: 0 0 20px #28a745;
@@ -154,11 +173,12 @@ body::after {
 
 /* Canvas styling */
 canvas {
-  background-color: #111;
+  background-color: yellow;
   border: 2px solid #28a745;
   box-shadow: 0 0 20px rgba(40, 167, 69, 0.7);
   border-radius: 5px;
   z-index: 10;
+  /* isolation: isolate; */
 }
 
 /* Smooth transitions */
@@ -167,6 +187,50 @@ canvas {
 }
 #gameBoard{
   transition: all 0.5s ease;
+  /* position: relative;
+  background-color: #111; */
+  z-index: 10;
+}
+/*desiging start modal*/
+#startModal .modal-content {
+  background: #0a1a0a;
+  border: 1px solid rgb(17, 104, 21);
+  border-radius: 12px;
+  box-shadow: 0 0 40px rgba(0,255,136,0.1);
+  font-family: 'Share Tech Mono', monospace !important;
+}
+
+#startModal .modal-header {
+  background: linear-gradient(135deg,#071a07, #0c1f0c);
+  border-bottom: 1px solid rgba(0,255,136,0.2);
+}
+
+#startModal #username {
+  background: #071407;
+  border:1px solid rgba(0,255,136,0.27);
+  color: #00ff88;
+}
+
+#startModal #username:focus {
+  border-color: #00ff88;
+  box-shadow: 0 0 8px rgba(0,255,136,0.3);
+}
+#startModal #username::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+#startModal .modal-footer{
+  background: linear-gradient(135deg,#071a07, #0c1f0c);
+  border-top: 1px solid rgba(0,255,136,0.2);
+}
+#startModal .btn-success {
+  background: transparent;
+  border: 1px solid #00ff88;
+  color: #00ff88;
+  letter-spacing: 0.15em;
+}
+
+#startModal .btn-success:hover {
+  background: rgba(0,255,136,0.1);
 }
 
 .golden_apple{
