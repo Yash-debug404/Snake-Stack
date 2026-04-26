@@ -34,7 +34,7 @@ availableTime(){
 	echo -e "=============================="
 	read -p "Select date (Enter number which is the index of the day you wanna choose) : " date
 
-	if [[ "$date" =~ [^0-9]+$ || -z "${arr[date]}" ]]; then  #checks if the number inputed fits the format
+	if [[ "$date" =~ [^0-9]+$ || -z "${arr[date-1]}" ]]; then  #checks if the number inputed fits the format
         echo -e "${RED}Invalid input.${RESET}"
         return 1	#returns to the main menu if incorrect
     fi
