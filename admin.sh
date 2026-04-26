@@ -10,6 +10,23 @@ RESET='\e[0m'
 File=history.txt
 MaximumSCORE=1000
 
+draw(){
+	echo -e "$GREEN"
+	cat << EOF
+	┌───────────────────────────────────────────────────────────────────────────────┐
+	│  ____   _   _   ___   _  __ _____      ____  _      ___  _____   ____  _   _  │
+	│ / ___| | \ | | / _ \ |_|/ /| ____|    / ___|| |    |_ _||_   _| / ___||_| |_| │
+	│ \___ \ |  \| |/ /_\ \| ' / |  _|     | |  _ | |     | |   | |  | |    |  _  | │
+	│  ___) || |\  ||  _  || . \ | |___    | |_| || |___  | |   | |  | |___ | | | | │
+	│ |____/ |_| \_||_| |_||_|\_\|_____|    \____||_____||___|  |_|   \____||_| |_| │
+	│                                                                               │
+	└───────────────────────────────────────────────────────────────────────────────┘
+
+EOF
+echo -e "$RESET"
+return 0
+}
+
 #function to list available usernames
 available(){ 
 	cut -d '|' -f1 "$File" | cut -d ' ' -f3- | sort | uniq | while read -r line; do
@@ -17,41 +34,45 @@ available(){
 	done
 }
 
-#used to filter by time(used in analytics)
-availableTime(){
-	local time line date ans start_time end_time i
-	time=`cut -d '[' -f2 "$File" | cut -d ' ' -f1 | sort -rt '-' -k1,1 -k2,2 -k3,3 | uniq`			#extracting available dates with latest dates first
-	echo -e "=============================="
-	echo -e "${BLUE}	AVAILABLE DATES : ${RESET}"
-	declare -a arr	#declaring array to store the date with indexes
-	i=0
-	for line in $time;do
-		arr+=($line) #appending dates to the array
-		((i++))
-		echo "	${i}-> $line"
-	done
-	echo  
-	echo -e "=============================="
-	read -p "Select date (Enter number which is the index of the day you wanna choose) : " date
-
-	if [[ "$date" =~ [^0-9]+$ || -z "${arr[date]}" ]]; then  #checks if the number inputed fits the format
-        echo -e "${RED}Invalid input.${RESET}"
-        return 1	#returns to the main menu if incorrect
-    fi
-	((date--))
-	read -p "Do you want to filter by time range for "${arr[date]}"? (y/n) : " ans
-
-	if [[ $ans =~ ^[yY]([eE][sS]?)?[[:space:]]*$ ]]; then  #the condition returns true for a variety of cases for yes not just y
-		echo -e "=============================="
-		echo -e "Available TIMES on "${arr[date]}" :"
-
-		#extracting times on that date
-		grep "\["${arr[date]}" " "$File" | cut -d ']' -f1 | cut -d ' ' -f2 | sort -rt '-' -k1,1 -k2,2 -k3,3 | uniq | while read -r t; do
-			echo "	-> $t"
-		done
-		echo -e "=============================="
+#function to get start and end times for filtering
+getUserEnteredTime(){
+	local start_time end_time
+	# echo -e "Available TIMES on "${arr[date]}" are bet:"
+		# #extracting times on that date
+		# grep "\["${arr[date]}" " "$File" | cut -d ']' -f1 | cut -d ' ' -f2 | sort -rt '-' -k1,1 -k2,2 -k3,3 | uniq | while read -r t; do
+		# 	echo "	-> $t"
+		# done
+		echo -e "${YELLOW}Enter starting and end time for $1"
+		echo -e "Press Only the ENTER key in either start or end time to quit${RESET}"
+		
 		read -p "Start time (HH:MM:SS) : " start_time
+		if [[ "$start_time" == "" ]]; then 
+			clear
+			draw
+			echo -e "${CYAN}Returning to main menu${RESET}"
+			sleep 1
+			return 1
+		fi
+		if [[ ! "$start_time" =~ ^([01][1-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$ ]];then
+			clear 
+			draw
+			echo -e "${RED}Invalid format${RESET}"
+			sleep 1
+			clear && draw
+			getUserEnteredTime "$1"
+			return
+		fi
 		read -p "End time (HH:MM:SS)   : " end_time
+		if [[ ! "$end_time" =~ ^([01][1-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$ ]];then
+			clear 
+			draw
+			echo -e "${RED}Invalid format${RESET}"
+			sleep 1
+			clear && draw
+			getUserEnteredTime "$1"
+			return
+		fi
+		[[ "$end_time" == "" ]] && clear && draw && echo -e "${CYAN}Returning to main menu${RESET}" && sleep 1 && return 1
 
 		# Return as globals for later use
 
@@ -59,6 +80,51 @@ availableTime(){
 		FILTER_START="$start_time"
 		FILTER_END="$end_time"
 		FILTER_MODE="range"
+}
+
+#used to filter by time(used in analytics)
+availableTime(){
+	local time line date ans start_time end_time i
+	time=$(cut -d '[' -f2 "$File" | cut -d ' ' -f1 | sort -rt '-' -k1,1 -k2,2 -k3,3 | uniq)		#extracting available dates with latest dates first
+	echo -e "${YELLOW}	AVAILABLE DATES : ${RESET}"
+	echo
+	declare -a arr	#declaring array to store the date with indexes
+	i=0
+	for line in $time;do
+		arr+=($line) #appending dates to the array
+		((i++))
+		echo "	${i}-> $line"
+	done
+	echo
+	echo -e "$YELLOW"
+	echo -e "Press only the ENTER key to go back to the main menu"
+	echo -e "$RESET"
+	echo -e "$CYAN"
+	read -p "Select date (Enter number which is the index of the day you wanna choose) : " date
+	echo -e "$RESET"
+	if [[ "$date" == "" ]]; then
+		clear
+		draw
+		echo -e "${CYAN}Returning to the main menu${RESET}"
+		sleep 1
+		return 1
+	fi
+	if [[ "$date" =~ [^0-9]+$ || -z "${arr[date-1]}" ]]; then  #checks if the number inputed fits the format
+		clear 
+		draw
+        echo -e "${RED}Invalid input.${RESET}"	#returns to the main menu if incorrect
+		sleep 1
+		clear && draw
+		return 1
+    fi
+	((date--))
+	echo -e "${CYAN}"
+	read -p "Do you want to filter by time range for "${arr[date]}"? (y/n) : " ans
+	echo -e "$RESET"
+	if [[ $ans =~ ^[yY]([eE][sS]?)?[[:space:]]*$ ]]; then  #the condition returns true for a variety of cases for yes not just y
+		clear
+		draw
+		getUserEnteredTime "${arr[date]}"
 	else
 		FILTER_DATE="${arr[date]}"
 		FILTER_START=""
@@ -78,23 +144,34 @@ timeInRange() {
 
 #analysis by filtering by username and optional time filtering 
 analyseByname(){
-	local user ans ts rec_date rec_time
-	echo -e "=============================="
+	local user ans ts rec_date rec_time key
 	echo -e "${YELLOW}    AVAILABLE USERNAMES : ${RESET}"
 	available
-	echo -e "=============================="
+	echo -e "$YELLOW"
+	echo -e "Press only the ENTER key to go back"
+	echo -e "$RESET"
 	read -p "Enter USERNAME : " user
 
 	if ! grep -qE "] $user \|" "$File"; then    #if the entered username is not in the file returning
+		clear
+		draw
+		[[ "$user" == "" ]] && clear && draw && analytics
         echo -e "${RED}Invalid username.${RESET}"
-        return 1
+		sleep 1
+        clear 
+		draw
+		analyseByname
     fi
-
-	read -p "Do you want to filter by time?(y/n) : " ans
-
+	echo -e "$CYAN"
+	read -p "Do you want to filter by time for $user?(y/n) : " ans
+	echo -e "$RESET"
+	clear 
+	draw
 	if [[ $ans =~ ^[yY]([eE][sS]?)?[[:space:]]*$ ]]; then
 		# Reset global variables before calling
 		FILTER_DATE="" FILTER_START="" FILTER_END="" FILTER_MODE=""
+		clear 
+		draw
 		availableTime || return 1
 	else 
 		FILTER_MODE="none"
@@ -125,7 +202,8 @@ analyseByname(){
 		else return a;
 	}
 	BEGIN{
-		print "==============================";
+		printf "%s   ---analytics for %s---%s\n","\033[33m",user,"\033[0m"     #for yellow and reset
+		printf "\n"
 		MIN=INT_MAX
 	}
 	{
@@ -154,6 +232,14 @@ analyseByname(){
 		printf "%-28s %.2f\n","Self death %:", ((count-countWALL)/count)*100
 	}
 	'
+	echo 
+	
+	echo -ne "${CYAN}Press only the ENTER key to go back to the main menu${RESET}"
+	while :;do
+		read -rsn1 key
+		[[ "$key" != "" ]] && continue;
+		break
+	done
 }
 
 #filtering by time stamp
@@ -320,23 +406,22 @@ analyseENTIREfile(){
 
 #to query about a given username
 Query(){
-		local user
+		local user key
 		echo -e "=============================="
 		echo -e "${YELLOW}    AVAILABLE USERNAMES : ${RESET}"
 		available
 		echo -e "=============================="
         read -p "Enter USERNAME : "  user
 		echo -e "=============================="
-
-		echo ""
-
+		clear 
+		draw
         if ! grep -qE "] $user \|" "$File"; then
                 echo -e "${RED}Invalid Username${RESET}"
-				echo ""
+				sleep 0.5
 				return 1
         fi
 
-        echo -e "---- Records for $user ----"
+        echo -e "${CYAN}---- Records for $user ----${RESET}"
 		echo -e ""
        
 		grep -E "] $user \|" "$File" | sort -rt ']' -k1,1 | awk -F'[|]' '									#using awk for stlyish printing
@@ -358,38 +443,61 @@ Query(){
 
 		echo ""
         echo -e "------------------------------------------------------------"
+		echo
+		echo -ne "${CYAN}Press ENTER to continue${RESET}"
+		while :;do
+			read -rsn1 key
+			[[ "$key" != "" ]] && continue;
+			break
+		done
 }
 
 Recent(){
-	local num
-	echo -e "=============================="
+	local num tmpe
+	echo -e "${YELLOW}The file will be in the following format${RESET}"
+	echo -e "${BOLD}"
+	echo -e "[YYYY-MM-DD HH:MM:SS] username | score | cause of death | duration"
+	echo -e "$RESET"
 	read -p "Number of lines you wanna view : " num
+	
 
 	if [[ ! "$num" =~ ^[0-9]+$ ]];then		#if input is purely not a number
-		echo -e "${RED}Please enter a valid number${RESET}"
+	clear 
+	draw
+		echo -e "${RED}You entered an invalid number${RESET}"
+		sleep 1
 		return 1
 	fi
-
-	sort -rt ']' -k1,1 "$File" | head -n $num | less 
-	echo -e "Thank you for visiting"
-	echo -e "=============================="	
+	tmpe=$(mktemp)
+	{
+    echo -e "${YELLOW}The format of the data is as following${RESET}"
+    echo -e "${BOLD}[YYYY-MM-DD HH:MM:SS] username | score | cause of death | duration${RESET}"
+    echo -e "=============================="
+    sort -rt ']' -k1,1 "$File" | head -n $num
+	} | less -R
+	clear
+	draw
+	echo -e "${CYAN}Returning to main menu${RESET}"
+	rm -f "$tmpe"
+	sleep 1
 }
 
 analytics(){
-	local num
-	echo -e "=============================="
-	echo ""
+	local num key
+	echo -e "$CYAN"
 	echo -e "NAME : 		1"
 	echo -e "TIMESTAMP : 	2"
 	echo -e "ENTIRE FILE : 	3"
-	echo ""
-	echo -e "=============================="
+	echo -e "$YELLOW"
+	echo -e "Press only the ENTER key to go back"
+	echo -e "$RESET"
 	read -p "How do you want to filter the analytics?(Enter Number) : " num
 	case $num in
-		1) analyseByname ;;
-		2) analyseByTimestamp ;;
-		3) analyseENTIREfile ;;
-		*) echo -e "${RED}Invalid option!${RESET}"; return  1;;
+		1) clear && draw && analyseByname ;;
+		2) clear && draw && analyseByTimestamp ;;
+		3) clear && draw && analyseENTIREfile ;;
+		4) [[ "$num" == "" ]] && clear && return 1;;
+		*) clear && draw && echo -e "${RED}Invalid option!${RESET}"; return  1;;
 	esac
 }
 
@@ -479,9 +587,9 @@ delete(){
         						timeInRange "$rec_time" "$FILTER_START" "$FILTER_END" && keep=0
     						fi ;;
 					esac
-
 					[[ $keep -eq 1 ]] && echo "$line"
-				done < "$File" > "$tmp" && mv "$tmp" "$File"
+				done < "$File" > "$tmp"
+				mv "$tmp" "$File"
 				echo -e "${GREEN}SUCCESSFULLY DELETED${RESET}"
 			else 
 				echo -e "${CYAN}DELETION ABORTED${RESET}" 
@@ -593,22 +701,29 @@ viewSort(){
 #function to exit the loop
 EXIT(){
 	read -p "Are you sure you want to exit? (y/n) : " ex
-	[[ $ex =~ ^[yY] ]] && echo -e "${RED}EXITED${RESET}" && exit 0 
+	[[ $ex =~ ^[yY] ]] && echo -e "${CYAN}SUCCESSFULLY EXITED${RESET}" && exit 0 
 	return 1
 }
 
 if [[ ! -s "$File" ]];then
-	echo -e "History.txt is missing or empty"
+	echo -e "${RED}History.txt is missing or empty${RESET}"
 	exit 1
 fi
 
 sed -i 's/\r//g' "$File"
 
+
 while :;do								#to make the main menu loop, : is a command that always returns true...true can also be used
 	
-	echo -e "=============================="
-	echo -e "${GREEN}   SNAKE GAME - MENU${RESET}"
-	echo -e "=============================="
+
+	if [[ ! -s "$File" ]];then
+	echo -e "${RED}history.txt is now empty..EXITING${RESET}"
+	exit 1
+	fi
+	draw
+	
+
+	echo -e "$GREEN"
 	echo -e "1. Query by username"
 	echo -e "2. View recent games "
 	echo -e "3. View analytics"
@@ -616,18 +731,37 @@ while :;do								#to make the main menu loop, : is a command that always return
 	echo -e "5. Log rotation"
 	echo -e "6. view by sorting"
 	echo -e "7. Exit"
-	echo -e "=============================="
-
+	echo -e "$RESET"
+	echo 
 	read -p "What's on your mind today? : " choose
 
 	case $choose in
-		1) Query ;;
-		2) Recent ;;
-		3) analytics ;;
-		4) delete ;;
-		5) Rotation ;;
-		6) viewSort ;;
-		7) EXIT ;;
-		*) echo -e "${RED}Invalid option!${RESET}";;
+		1) 	clear
+			draw
+			Query ;;
+		2) 	clear
+			draw
+			Recent ;;
+		3) 	clear
+			draw
+			analytics ;;
+		4) 	clear
+			draw
+			delete ;;
+		5) 	clear
+			draw
+			Rotation ;;
+		6) 	clear
+			draw
+			viewSort ;;
+		7) 	clear
+			draw
+			EXIT ;;
+		*) 	clear 
+			draw
+			echo -e "${RED}Invalid option!${RESET}"
+			sleep 0.5
+			clear 
+			draw;;
 	esac
 done

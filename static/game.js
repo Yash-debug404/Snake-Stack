@@ -43,7 +43,7 @@ let highscore = 0;
 let gameStarted = false;
 
 let isImmune = false; //immunity status
-let gameSpeed = 200;
+let gameSpeed = 10;
 let spawnInterval;
 let gameInterval;
 

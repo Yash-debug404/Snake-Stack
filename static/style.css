@@ -25,8 +25,8 @@ body::before{
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(var(--grid-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    linear-gradient(var(--grid-color) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, var(--grid-color) 1.5px, transparent 1.5px);
   background-size: 40px 40px;
   animation: gridDrift 20s linear infinite;
   pointer-events: none;
@@ -162,14 +162,19 @@ body::after {
 
 
 /* Landing screen styling */
-#landingScreen h1 {
+/* #landingScreen .game-title {
   text-shadow: 0 0 20px #28a745;
-}
+} */
 
-#landingScreen button {
+/* #landingScreen button {
   font-size: 1.2rem;
   box-shadow: 0 0 15px rgba(40, 167, 69, 0.6);
-}
+} */
+/* Smooth transitions */
+/* #landingScreen {
+  transition: all 0.5s ease;
+  width: 70vw;
+} */
 
 /* Canvas styling */
 canvas {
@@ -181,45 +186,45 @@ canvas {
   /* isolation: isolate; */
 }
 
-/* Smooth transitions */
-#landingScreen {
-  transition: all 0.5s ease;
-}
+
 #gameBoard{
   transition: all 0.5s ease;
   /* position: relative;
   background-color: #111; */
   z-index: 10;
 }
+
 /*desiging start modal*/
 #startModal .modal-content {
-  background: #0a1a0a;
-  border: 1px solid rgb(17, 104, 21);
-  border-radius: 12px;
-  box-shadow: 0 0 40px rgba(0,255,136,0.1);
+  background: radial-gradient(circle at center, #000, #091d09);
+   border: 2px solid rgba(0, 255, 136, 0.5);
+  border-radius: 6px;
+  box-shadow: 0 0 40px rgb(18, 63, 22);
   font-family: 'Share Tech Mono', monospace !important;
+  color: white;
 }
 
 #startModal .modal-header {
-  background: linear-gradient(135deg,#071a07, #0c1f0c);
+  background: linear-gradient(135deg,#091d09 0%,#000000 50%, #091d09 100%);
+  /* background: black; */
   border-bottom: 1px solid rgba(0,255,136,0.2);
 }
 
 #startModal #username {
   background: #071407;
-  border:1px solid rgba(0,255,136,0.27);
-  color: #00ff88;
+  border:1px solid #00ff88;
+  color: white;
 }
 
 #startModal #username:focus {
   border-color: #00ff88;
   box-shadow: 0 0 8px rgba(0,255,136,0.3);
 }
-#startModal #username::placeholder {
+#startModal, #username::placeholder {
   color: rgba(255, 255, 255, 0.6);
 }
 #startModal .modal-footer{
-  background: linear-gradient(135deg,#071a07, #0c1f0c);
+  background: linear-gradient(135deg,#091d09 0%,#000000 50%, #091d09 100%);
   border-top: 1px solid rgba(0,255,136,0.2);
 }
 #startModal .btn-success {
@@ -236,6 +241,39 @@ canvas {
 .golden_apple{
   color:transparent;
   text-shadow: 0 0 0 gold, 0px 0px 5px yellow;
+}
+/*desiging gameovermodal modal*/
+#gameOverModal .modal-content {
+  background: radial-gradient(circle at center, #000, #091d09);
+   border: 2px solid rgba(0, 255, 136, 0.5);
+  border-radius: 6px;
+  box-shadow: 0 0 40px rgb(17, 46, 19);
+  font-family: 'Share Tech Mono', monospace !important;
+  text-align: center;
+  color: white;
+}
+#gameOverModal .modal-header {
+  background: linear-gradient(135deg,#091d09 0%,#000000 50%, #091d09 100%);
+  /* background: black; */
+  border-bottom: 1px solid rgba(0,255,136,0.2);
+}
+#gameOverModal .modal-title{
+  text-align: center;
+  width: 100% !important;
+}
+#gameOverModal .modal-footer{
+  background: linear-gradient(135deg,#091d09 0%,#000000 50%, #091d09 100%);
+  border-top: 1px solid rgba(0,255,136,0.2);
+}
+#gameOverModal .btn {
+  background: transparent;
+  border: 1px solid #00ff88;
+  color: #00ff88;
+  letter-spacing: 0.15em;
+}
+
+#gameOverModal .btn:hover {
+  background: rgba(0,255,136,0.1);
 }
 
 #logo {
