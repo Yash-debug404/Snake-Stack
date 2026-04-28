@@ -10,6 +10,17 @@ RESET='\e[0m'
 File=history.txt
 MaximumSCORE=1000
 
+#function i used to tell users to press enter to go back
+goback(){
+	echo -e "$YELLOW"
+	echo -e "Press only the ENTER key to go back"
+	echo -e "$RESET"
+}
+#clear when they go back
+cleargoback(){
+	[[ "$1" == "" ]] && clear && draw && echo -e "${CYAN}Returning to main menu${RESET}" && sleep 1
+}
+
 draw(){
 	echo -e "$GREEN"
 	cat << EOF
@@ -147,21 +158,22 @@ analyseByname(){
 	local user ans ts rec_date rec_time key
 	echo -e "${YELLOW}    AVAILABLE USERNAMES : ${RESET}"
 	available
-	echo -e "$YELLOW"
-	echo -e "Press only the ENTER key to go back"
-	echo -e "$RESET"
+	goback
 	read -p "Enter USERNAME : " user
-
+	cleargoback "$user" && unset "$user" && analyseByname
 	if ! grep -qE "] $user \|" "$File"; then    #if the entered username is not in the file returning
 		clear
 		draw
-		[[ "$user" == "" ]] && clear && draw && analytics
         echo -e "${RED}Invalid username.${RESET}"
 		sleep 1
         clear 
 		draw
+		unset "$user"
 		analyseByname
     fi
+	clear && draw
+	echo -e "${YELLOW}    AVAILABLE USERNAMES : ${RESET}"
+	available
 	echo -e "$CYAN"
 	read -p "Do you want to filter by time for $user?(y/n) : " ans
 	echo -e "$RESET"
@@ -216,11 +228,13 @@ analyseByname(){
 		gsub(/^[ \t]+|[ \t]+$/,"",cause); 	#triming cause whitespaces
 		count +=1;
 		if( cause ~ /WALL/ ) countWALL += 1;
+		if ( cause ~ /MESS_FOOD/ ) countMESS += 1;
 	}
 	END {
 		if(count == 0){
-			print "No valid records found for the selected filter."
-			exit
+			printf "%s%s%s\n", "\033[31m", "No valid records found for the selected filter.", "\033[0m"
+			sleep 1
+			exit 1
 		} #adding a 28left padding for looks
 		printf "%-28s %s\n","User:",user
 		printf "%-28s %d\n","Total games:",count
@@ -232,12 +246,13 @@ analyseByname(){
 		printf "%-28s %.2f\n","Self death %:", ((count-countWALL)/count)*100
 	}
 	'
+	[[ "$?" == '1' ]] && clear && draw && echo -e "${CYAN}Returning to the main menu${RESET}" && sleep 1 && return
 	echo 
 	
 	echo -ne "${CYAN}Press only the ENTER key to go back to the main menu${RESET}"
 	while :;do
 		read -rsn1 key
-		[[ "$key" != "" ]] && continue;
+		cleargoback "$key" && continue;
 		break
 	done
 }
@@ -410,12 +425,13 @@ Query(){
 		echo -e "=============================="
 		echo -e "${YELLOW}    AVAILABLE USERNAMES : ${RESET}"
 		available
+		goback
 		echo -e "=============================="
         read -p "Enter USERNAME : "  user
 		echo -e "=============================="
-		clear 
-		draw
+		clear && draw
         if ! grep -qE "] $user \|" "$File"; then
+				cleargoback "$user" && return
                 echo -e "${RED}Invalid Username${RESET}"
 				sleep 0.5
 				return 1
@@ -444,7 +460,7 @@ Query(){
 		echo ""
         echo -e "------------------------------------------------------------"
 		echo
-		echo -ne "${CYAN}Press ENTER to continue${RESET}"
+		echo -ne "${CYAN}Press ENTER to return to the main menu${RESET}"
 		while :;do
 			read -rsn1 key
 			[[ "$key" != "" ]] && continue;
@@ -456,14 +472,15 @@ Recent(){
 	local num tmpe
 	echo -e "${YELLOW}The file will be in the following format${RESET}"
 	echo -e "${BOLD}"
-	echo -e "[YYYY-MM-DD HH:MM:SS] username | score | cause of death | duration"
-	echo -e "$RESET"
+	echo -e "[YYYY-MM-DD HH:MM:SS] username | score | cause of death | duration${RESET}"
+	goback
 	read -p "Number of lines you wanna view : " num
 	
 
 	if [[ ! "$num" =~ ^[0-9]+$ ]];then		#if input is purely not a number
-	clear 
-	draw
+		cleargoback "$num" && return
+		clear 
+		draw
 		echo -e "${RED}You entered an invalid number${RESET}"
 		sleep 1
 		return 1
@@ -484,19 +501,20 @@ Recent(){
 
 analytics(){
 	local num key
+	echo -e "---- Available options ----"
 	echo -e "$CYAN"
 	echo -e "NAME : 		1"
 	echo -e "TIMESTAMP : 	2"
 	echo -e "ENTIRE FILE : 	3"
-	echo -e "$YELLOW"
-	echo -e "Press only the ENTER key to go back"
 	echo -e "$RESET"
+	echo -e "---------------------------"
+	goback
 	read -p "How do you want to filter the analytics?(Enter Number) : " num
+	cleargoback "$num" 
 	case $num in
 		1) clear && draw && analyseByname ;;
 		2) clear && draw && analyseByTimestamp ;;
 		3) clear && draw && analyseENTIREfile ;;
-		4) [[ "$num" == "" ]] && clear && return 1;;
 		*) clear && draw && echo -e "${RED}Invalid option!${RESET}"; return  1;;
 	esac
 }
@@ -720,6 +738,7 @@ while :;do								#to make the main menu loop, : is a command that always return
 	echo -e "${RED}history.txt is now empty..EXITING${RESET}"
 	exit 1
 	fi
+	clear
 	draw
 	
 
