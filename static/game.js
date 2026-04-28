@@ -6,7 +6,10 @@ let gameOverModal;
 
 window.onload = () => {
   startModal = new bootstrap.Modal(document.getElementById('startModal'));
-  gameOverModal = new bootstrap.Modal(document.getElementById('gameOverModal'));
+  gameOverModal = new bootstrap.Modal(document.getElementById('gameOverModal'), {
+  backdrop: 'static', // prevents coming out of modal by clicking anywhere outside it
+  keyboard: false //prevents closing modal by Esc key
+  });
 };
 
 // Open modal from landing page
@@ -152,6 +155,10 @@ function updateSpeed(){
     }
 }
 
+let immunityStart = 0;
+let immunityTimeout = null;
+const immunityDuration = 10000;
+
 function applyFoodEffect(food){
     const foodie = FOOD_TYPES[food.type];
     
@@ -174,7 +181,13 @@ function applyFoodEffect(food){
     //Immunity
     if(foodie.effect === "immunity"){
         isImmune = true;
-        setTimeout(() => isImmune = false, 10000);
+        immunityStart = Date.now();
+
+        if(immunityTimeout){
+            clearTimeout(immunityTimeout);
+        }
+
+        immunityTimeout = setTimeout(() => isImmune = false, immunityDuration);
     }
 
     updateScore();
@@ -235,7 +248,6 @@ document.addEventListener("keydown", (e) => {
 
 function snakechalna() {
   let head = {...snake[0]};
-  console.log(direction)
 
   if (direction === "Left") head.x -= box;
   if (direction === "Right") head.x += box;
@@ -285,9 +297,22 @@ function snakechalna() {
   }
 }
 
+function isBlinking(){
+    if(!isImmune) return false;
+    
+    let immTimeElapsed = Date.now()-immunityStart;
+    let immTimeLeft = immunityDuration-immTimeElapsed;
+
+    //Blinking in last 3 seconds of immunity
+    return immTimeLeft<=3000;
+
+}
+
 function draw(){
     cxt.fillStyle = "black";
     cxt.fillRect(0,0,canva.width,canva.height);
+
+    cxt.save(); //after this whatever glow and blur is being added to snake will not apply to food as I have restored this state before drawing food
 
     //Snake
     snake.forEach((part,index) => {
@@ -296,19 +321,38 @@ function draw(){
         let centerX = part.x + box/2;
         let centerY = part.y + box/2;
 
+        let blinkOn;
+
+        if(isBlinking()){
+            blinkOn = Math.floor((Date.now()/250))%2==0;  //blink every 250 ms
+        }
+
         //colour system
-        let headColour = isImmune?"#00E5FF":"#00FF00";
-        let bodyColour = isImmune?"#00FFFF":"#32CD32";
+        let headColour;
+        let bodyColour;
+        if(isImmune){
+            if(isBlinking() && !blinkOn){
+                headColour = "#00FF00";
+                bodyColour = "#32CD32";
+            }
+            else{ //this else block represents when snake is immune, not blinking and if blinking, in the on state  
+                headColour = "#00E5FF";
+                bodyColour = "#00FFFF";
+                
+                //glow
+                cxt.shadowColor = "#00FFFF";
+                cxt.shadowBlur = 15;
+                
+            }
+        }
+        else{
+            headColour = "#00FF00";
+            bodyColour = "#32CD32";
+        }
         
         if (index === 0) {
         //head
         cxt.fillStyle = headColour;
-
-        //glow when immune
-        if(isImmune){
-            cxt.shadowColor = "#00FFFF";
-            cxt.shadowBlur = 15;
-        }
 
         cxt.beginPath();
         cxt.arc(
@@ -388,21 +432,41 @@ function draw(){
         cxt.fill();
 
         cxt.lineWidth = 2;
-        if(!isImmune){
-            cxt.strokeStyle = "#52E647";
+        if(isImmune){
+            if(isBlinking() && !blinkOn){
+                cxt.strokeStyle = "#52E647";
+            }
+            else{
+                cxt.strokeStyle = "#66f5f5";
+            }
         }
         else{ 
-            cxt.strokeStyle = "#66f5f5";
+            cxt.strokeStyle = "#52E647";
         }
         cxt.stroke();
-
     }
     });
+
+    cxt.restore(); //to reset(avoid glow leaks)
 
     //Foods
     foods.forEach(food => {
         const foodie = FOOD_TYPES[food.type];
+
+        const foodcenterX = food.x+box/2;
+        const foodcenterY = food.y+box/2;
+
+        cxt.globalAlpha = 1;
         
+        cxt.save();
+
+        const scale = getFoodScale(food);
+
+        // scale food in size
+        cxt.translate(foodcenterX, foodcenterY);
+        cxt.scale(scale, scale);
+        cxt.translate(-foodcenterX, -foodcenterY);
+    
         if(food.type === "golden_apple"){
             cxt.drawImage(goldenseb, food.x, food.y, box, box);
         }
@@ -415,48 +479,79 @@ function draw(){
             //draw emoji at center of grid cell
             cxt.fillText(foodie.emoji, food.x+box/2, food.y+box/2);
         }
+
+        cxt.restore();
     });
 }
 
+function getFoodScale(foodie){
+    let foodTimeElapsed = Date.now()-foodie.spawntime;
+    let foodTimeLeft = foodie.lifetime-foodTimeElapsed;
+    
+    // start oscillation in last 2 sec
+    if(foodTimeLeft>2000) return 1;
+
+    // decrease transparency as food is 
+    const alpha = Math.max(0.3, foodTimeLeft / 500);
+    cxt.globalAlpha = alpha;
+    
+    let t = (2000-foodTimeLeft)/2000;
+
+    let freq = 5+t*10; // faster near end
+    let amp = 0.2+t*0.2; // bigger near end
+
+    return 1+Math.sin(Date.now()*0.01*freq)*amp;
+}
+
 function game(){
+    if(!gameStarted || isGameOver) return;
+    
     snakechalna();
     updateFood();
     draw();
 }
 
-let initial = false;
-function startGame(hs) {
-    highscore = hs;
+document.addEventListener("keydown", handleStartKey);
 
-    initial = false;
+let canStart = true;
+function handleStartKey(e){
+    if(!canStart) return;
+
+    if (e.code === "Space" && !gameStarted){
+        canStart = false;
+        
+        startTime = Date.now();
+        updateScore();
+
+        document.getElementById("gameScreen").classList.add("d-none");
+        document.getElementById("gameBoard").classList.remove("d-none");
+
+        gameStarted = true;
+        
+        // to prevent stacking
+        clearInterval(gameInterval);
+        clearInterval(spawnInterval);
+
+        spawnFood();
+        spawnInterval = setInterval(spawnFood,4000);
+        gameInterval = setInterval(game,gameSpeed);
+        
+        setTimeout(() => {
+            canStart = true;
+        }, 300);
+    }
+}
+
+function startGame(hs) {
+    
+    highscore = hs;
     isGameOver = false;
+    gameStarted = false;
 
     //to reset the game
     snake = [{ x : Math.trunc(((canva.width/box)/2)*box) , y : Math.trunc(((canva.height/box)/2)*box)}];
     direction = "Right";
-
-    document.addEventListener("keydown", (e) => {
-        if(initial) return;
-        switch(e.code){
-            case "Space":
-                
-                startTime = Date.now();
-                updateScore();
-
-                document.getElementById("gameScreen").classList.add("d-none");
-                document.getElementById("gameBoard").classList.remove("d-none");
-
-                gameStarted = true;
-
-                if(gameStarted && !initial){
-                spawnFood();
-                spawnInterval = setInterval(spawnFood,4000);
-                gameInterval = setInterval(game,gameSpeed);
-                initial = true;
-            }
-                break;
-        }
-    });
+    foods = []; //clear leftover food on restart
 }
 
 let isGameOver = false;
@@ -492,7 +587,11 @@ function gameOver(score, hs, causeOfDeath) {
     gameOverModal.show();
 }
 
+const playagainButton = document.getElementById("restart button");
+playagainButton.addEventListener('click',restartGame);
+
 function restartGame(){
+
     //hide gameOverModal
     gameOverModal.hide();
 
