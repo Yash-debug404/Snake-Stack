@@ -58,14 +58,21 @@ Explain briefly what happens after running.
 ├── admin.sh               # Admin script              
 ├── history.txt            # Main log file storing userdata
 ├── README.md              # README
-├──project.pdf             # Project documentation
+├──report.pdf             # Project documentation
+├──report.tex             # latex for report.pdf
 ├──requirement.txt         # listing all the dependencies
 ├── .gitignore             # Git ignore rules
+├── Makefile             # makefile for latex
 ├── static/                # Frontend 
 │   ├── index.html        
-│   ├── style.css         
+│   ├── style.css   
+|   ├── bootstrap.css 
 │   ├── game.js            
-│   └── images/            # Game assets (FOOD icons,background,etc.)
+│   ├── bootstrap.js            
+│   └── images/ 
+            ├──  golden_apple.png      
+            ├──  snake_logo_beast.png     
+            └──  snake_logo_classic.png      
 
 ```
 

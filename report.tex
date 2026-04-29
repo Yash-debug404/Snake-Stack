@@ -15,6 +15,7 @@
 \usepackage{float}
 \usepackage{tabularx}
 \usepackage{longtable}
+\usepackage{amsmath}
 
 % ── Colours ───────────────────────────────────────────────────────────────────
 \definecolor{codebg}{HTML}{1E1E1E}
@@ -313,7 +314,7 @@ $\rightarrow$ \textbf{Backend (Flask)} $\rightarrow$ \textbf{Data Layer
 When a game ends, \code{game.js} calls \code{sendScore()}, which sends an
 asynchronous \code{fetch} POST request to the Flask server with a JSON body:
 
-\begin{lstlisting}[language=JavaScript,
+\begin{lstlisting}[language=Java,
     caption={game.js -- sendScore() (lines \textasciitilde 480--500)}]
 async function sendScore(sc, cause, dur, username, gameMode) {
   const response = await fetch("http://127.0.0.1:5000/save_score", {
@@ -401,7 +402,7 @@ is never partially overwritten if a command fails.Query of a user , just prints 
     $\xrightarrow{\;\texttt{open("history.txt","a")}\;}$ &
     \textbf{\texttt{history.txt}} \\[4pt]
     \textbf{\texttt{admin.sh}} &
-    $\xleftrightarrow{\;\text{read / write directly}\;}$ &
+    $\longleftrightarrow{\;\text{read / write directly}\;}$ &
     \textbf{\texttt{history.txt}} \\
 \end{tabular}
 \end{center}
@@ -468,7 +469,7 @@ single \code{setInterval} tick allowed the snake to reverse direction into itsel
 causing instant self-collision death.
 
 \noindent\textbf{Solution:} Introduced the boolean flag \texttt{ISdirectionChanged}. It is set to \texttt{true} on any keydown event and cleared after \texttt{gameSpeed} milliseconds via \texttt{setTimeout}. Any keydown while it is \texttt{true} is ignored, allowing at most one direction change per tick regardless of typing speed.
-\begin{lstlisting}[language=JavaScript]
+\begin{lstlisting}[language=Java]
 document.addEventListener("keydown", (e) => {
     if (ISdirectionChanged) return;
     // ... update direction ...

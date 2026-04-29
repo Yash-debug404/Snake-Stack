@@ -1,0 +1,56 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\gdef \LT@i {\LT@entry 
+    {1}{108.73918pt}\LT@entry 
+    {1}{63.21504pt}\LT@entry 
+    {1}{239.62204pt}}
+\@writefile{toc}{\contentsline {section}{\numberline {1}External Libraries Used}{2}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Features Implemented}{3}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Frontend Layer -- \texttt  {index.html}, \texttt  {style.css}, \texttt  {game.js}}{3}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.1}Landing Screen}{3}{subsubsection.2.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.2}Start Modal and Mode Selection}{3}{subsubsection.2.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.3}Game Modes}{3}{subsubsection.2.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.4}Food System}{3}{subsubsection.2.1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.5}Escalating Speed (Beast Mode)}{3}{subsubsection.2.1.5}\protected@file@percent }
+\newlabel{sec:speed}{{2.1.5}{3}{Escalating Speed (Beast Mode)}{subsubsection.2.1.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.6}Immunity Mechanic}{4}{subsubsection.2.1.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.7}Canvas Rendering and Snake Drawing}{4}{subsubsection.2.1.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.8}Food Animations}{4}{subsubsection.2.1.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.9}Input Handling and Direction Lock}{4}{subsubsection.2.1.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.10}Scoring System}{4}{subsubsection.2.1.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.11}Game-Over Modal}{4}{subsubsection.2.1.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.12}Beast Mode Theme (Visual Theme Switching)}{4}{subsubsection.2.1.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.1.13}Persistent Score Logging}{5}{subsubsection.2.1.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Backend Layer \texttt  {app.py}}{5}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Admin Layer \texttt  {admin.sh}}{5}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}How the Three Layers Communicate}{6}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Frontend to Flask: HTTP POST}{6}{subsection.3.1}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}game.js -- sendScore() (lines \textasciitilde 480--500)}{6}{lstlisting.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Flask to \texttt  {history.txt}: File Append}{6}{subsection.3.2}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2}app.py -- /save\_score route}{6}{lstlisting.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}\texttt  {history.txt} to \texttt  {admin.sh}: Direct File Reads}{7}{subsection.3.3}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {3}admin.sh -- analytics pipeline (excerpt)}{7}{lstlisting.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Communication Summary}{7}{subsection.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Format of \texttt  {history.txt} and Rationale}{8}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Specification}{8}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Rationale}{8}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Hurdles Faced and How We Overcame Them}{9}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Interval Stacking on Restart}{9}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}180-Degree Reversal Bug}{9}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Immunity Glow Bleeding onto Food}{9}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Global Variable Scope in \texttt  {admin.sh}}{9}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Windows CRLF Line Endings Breaking \texttt  {grep}/\texttt  {awk}}{10}{subsection.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}What We Would Do Differently with 10 More Hours}{11}{section.6}\protected@file@percent }
+\bibcite{flask}{1}
+\bibcite{bootstrap}{2}
+\bibcite{mdn-canvas}{3}
+\bibcite{mdn-roundrect}{4}
+\bibcite{ANSI-escape sequence}{5}
+\bibcite{mdn-setinterval}{6}
+\bibcite{gfonts}{7}
+\bibcite{awk}{8}
+\bibcite{python-datetime}{9}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Bibliography}{12}{section.7}\protected@file@percent }
+\gdef \@abspage@last{13}
