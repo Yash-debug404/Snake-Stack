@@ -48,7 +48,7 @@ function enterGame() {
   if(gameMode === "beast"){
     logo.src = "images/snake_logo_beast.png";
   } else {
-    logo.src = "images/snake_logo_sample.png";
+    logo.src = "images/snake_logo_classic.png";
   }
 
   // Start game logic
@@ -76,7 +76,7 @@ let score = 0;
 
 //golden apple
 const goldenseb = new Image();
-goldenseb.src = 'images/golapple.png';
+goldenseb.src = 'images/golden_apple.png';
 goldenseb.onload = () => {
     console.log("Golden apple loaded");
 };
@@ -149,7 +149,7 @@ function spawnFood(){
     
     if(gameMode === "classic"){
         if(floatvalue<0.55) i = 0; //carrot with 55% probability
-        // else if(floatvalue<0.85) i = 1; //pumpkin pie with 30% probability
+        else if(floatvalue<0.85) i = 1; //pumpkin pie with 30% probability
         else i = 2; //golden apple with 15% probability
     }
     
@@ -793,3 +793,20 @@ async function sendScore(sc, cause, dur, username, gameMode) {
     return null;
   }
 }
+/*animation for particles */
+ /* ── PARTICLES ── */
+    const pContainer = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `
+        left: ${Math.random() * 100}%;
+        width: ${Math.random() * 3 + 1}px;
+        height: ${Math.random() * 3 + 1}px;
+        animation-duration: ${Math.random() * 15 + 8}s;
+        // animation-delay: ${Math.random() * 2}s;
+        if( mode === "classic" ) {background: ${Math.random() > 0.5 ? '#00ff88' : '#00e5ff'};}
+        else {background: ${Math.random() > 0.5 ? '#ff6a00' : '#f30b1f'};}
+      `;
+      pContainer.appendChild(p);
+    }

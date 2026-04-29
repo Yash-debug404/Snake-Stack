@@ -23,7 +23,7 @@ def validate():
             return jsonify({"error" : f"missing {item}"}) , 400
     now  = dt.now()
     t = now.strftime("%Y-%m-%d %H:%M:%S")
-    output = f"[{t}] {data['name']} | {data['score']} | {data['cause']} | {data['duration'] | {data['mode']}}\n"
+    output = f"[{t}] {data['name']} | {data['score']} | {data['cause']} | {data['duration']} | {data['mode']}\n"
     with open("history.txt","a") as f:
         f.write(output)
     return jsonify({"message" : "Save was successful"}),200

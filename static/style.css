@@ -15,7 +15,7 @@ html,body {
   height: 100%;
   background: radial-gradient(circle at center, #000, #071406);
   color: white;
-  font-family: 'Share Tech Mono','Segoe UI';
+  font-family: 'Share Tech Mono','monospace';
   z-index: 0;
 }
 

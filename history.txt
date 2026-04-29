@@ -1,10 +1,6 @@
-[2025-06-16 16:18:49] Herobrine | 34 | WALL | 100 | classic
-[2025-06-16 16:25:21] Notch | 73 | SELF | 210 | beast
-[2025-06-16 16:32:07] Ender | 60 | WALL | 170
-[2025-06-16 16:38:54] Blaze | 95 | SELF | 320
-[2025-06-17 18:02:44] Steve | 27 | SELF | 80
-[2025-06-17 18:09:19] Alex | 64 | WALL | 180
-[2025-06-17 18:15:58] Herobrine | 81 | SELF | 260
-[2025-06-17 18:22:36] Notch | 46 | WALL | 120
-[2025-06-17 18:29:11] Ender | 92 | SELF | 300
-[2025-06-17 18:35:47] Blaze | 53 | WALL | 150
+[2026-04-29 15:51:50] yahs | 2 | WALL | 8 | beast
+[2026-04-29 15:53:55] yahs | 9 | SELF | 68 | beast
+[2026-04-29 15:54:06] yahs | 0 | WALL | 4 | beast
+[2026-04-29 16:01:52] Anonymous player | 38 | WALL | 39 | beast
+[2026-04-29 16:04:34] Anonymous player | 42 | WALL | 158 | beast
+[2026-04-29 16:06:49] Anonymous player | 56 | SELF | 132 | beast
