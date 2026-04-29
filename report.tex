@@ -1,0 +1,605 @@
+\documentclass[12pt,a4paper]{article}
+
+% ── Packages ──────────────────────────────────────────────────────────────────
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{longtable}
+
+% ── Colours ───────────────────────────────────────────────────────────────────
+\definecolor{codebg}{HTML}{1E1E1E}
+\definecolor{codetext}{HTML}{D4D4D4}
+\definecolor{linkblue}{HTML}{0077CC}
+\definecolor{sectioncolor}{HTML}{1a5c1a}
+\definecolor{keywordcolor}{HTML}{569CD6}
+\definecolor{stringcolor}{HTML}{CE9178}
+\definecolor{commentcolor}{HTML}{6A9955}
+
+% ── Hyperref setup ────────────────────────────────────────────────────────────
+\hypersetup{
+    colorlinks=true,
+    linkcolor=sectioncolor,
+    urlcolor=linkblue,
+    citecolor=sectioncolor,
+    pdftitle={Snake Glitch -- Project Report},
+    pdfauthor={ERROR315}
+}
+
+% ── Code listing style ────────────────────────────────────────────────────────
+\lstdefinestyle{codestyle}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize\color{codetext},
+    keywordstyle=\color{keywordcolor}\bfseries,
+    stringstyle=\color{stringcolor},
+    commentstyle=\color{commentcolor}\itshape,
+    breaklines=true,
+    frame=single,
+    framesep=5pt,
+    rulecolor=\color{gray},
+    showstringspaces=false,
+    tabsize=2,
+    captionpos=b,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=8pt
+}
+\lstset{style=codestyle}
+
+% ── Inline code shortcut ──────────────────────────────────────────────────────
+\newcommand{\code}[1]{\texttt{\small#1}}
+
+% ── Section formatting ────────────────────────────────────────────────────────
+\titleformat{\section}{\large\bfseries\color{sectioncolor}}{}{0em}{\thesection\quad}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0em}{\thesubsection\quad}
+\titleformat{\subsubsection}{\normalsize\itshape}{}{0em}{\thesubsubsection\quad}
+
+% ── Header / Footer ───────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Snake Glitch - Project Report}
+\lhead{ERROR315}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Title Page ────────────────────────────────────────────────────────────────
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\Huge\bfseries Snake Glitch\par}
+    \vspace{0.4cm}
+    {\large\itshape A Three-Layer Snake Game with Score Analytics\par}
+    \vspace{1.5cm}
+    \rule{\linewidth}{0.4pt}\\[0.4cm]
+    {\large\bfseries CS108 - Software Systems Lab\par}
+    \rule{\linewidth}{0.4pt}\\[1.5cm]
+    {\large ERROR315\par}
+    \vspace{0.4cm}
+    % TODO: fill in names and roll numbers
+    {\normalsize
+        Hans Daruka \quad (25B1064)\\[4pt]
+        Yash Kumar \quad (25B0930)\\
+    }
+    \vfill
+    {\large IIT BOMBAY\par}
+    \vspace{0.3cm}
+    {\large \today\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{External Libraries Used}
+
+The project uses a minimal dependency set spanning all three layers.
+
+\begin{longtable}{>{\bfseries}p{3.4cm} p{1.8cm} p{8cm}}
+    \toprule
+    \textbf{Library / Tool} & \textbf{Version} & \textbf{Purpose} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Library / Tool} & \textbf{Version} & \textbf{Purpose} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+
+    Flask & 3.1.3 &
+        Python micro-framework providing the HTTP server, REST routing, and static-file
+        serving. Used in \code{app.py} to expose the \code{/save\_score} endpoint and
+        to serve the \code{static/} directory. \\[6pt]
+
+    Bootstrap & 5.3.0 &
+        CSS and JS component library loaded via CDN. Provides the modal dialogs
+        (start screen and game-over screen), layout utilities, and pre-styled
+        buttons, eliminating the need to write modal logic from scratch. \\[6pt]
+
+    Google Fonts\newline(Share Tech Mono) & N/A &
+        Monospace font loaded via CDN that gives the UI a retro terminal aesthetic
+        across headings, score displays, and modal body text. \\[6pt]
+
+    Python (standard library) & 3.10.12 &
+        The \code{datetime} module (\code{datetime.now()}, \code{strftime}) is used
+        to generate ISO-format timestamps before writing each record to
+        \code{history.txt}. No additional Python packages beyond Flask are required. \\[6pt]
+
+    GNU Bash & 5.2.21 &
+        Shell runtime for \code{admin.sh}. All analytics and file management are
+        implemented with standard POSIX/GNU utilities already present on Linux:
+        \code{awk}, \code{grep}, \code{sed}, \code{cut}, \code{sort}, \code{less},
+        \code{tar}. \\
+
+    \bottomrule
+\end{longtable}
+
+\subsection*{Installing Dependencies}
+\begin{lstlisting}[language=bash, numbers=none]
+# Python dependencies (Flask only)
+pip install -r requirements.txt
+
+# Frontend dependencies are loaded via CDN -- no local install needed
+\end{lstlisting}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section{Features Implemented}
+
+\subsection{Frontend Layer -- \texttt{index.html}, \texttt{style.css}, \texttt{game.js}}
+
+\subsubsection{Landing Screen}
+The game opens with a full-screen landing page containing an animated gradient
+title (\textit{Snake Glitch}) with a CSS glitch effect on hover, 30 randomly
+placed floating particle dots, decorative corner borders, and a \textbf{Start Game}
+button that opens the start modal.
+
+\subsubsection{Start Modal and Mode Selection}
+The Bootstrap modal collects the player's name (defaulting to
+\textit{Anonymous player}) and lets them choose between two modes via toggle
+buttons. Selecting a mode updates the visible rule list and switches the body
+theme in real time.
+
+\subsubsection{Game Modes}
+
+\begin{itemize}
+    \item \textbf{Classic Mode} - The traditional Snake experience. The snake grows by eating Carrots (+1), Pumpkin Pies (+3), and Golden Apples (immunity for 10 seconds). Food spawns one at a time: a new piece appears immediately after the previous one is eaten. Walls are lethal, self-collision ends the game, and snake speed is constant at 200\,ms per tick.
+
+    \item \textbf{Beast Mode} - An advanced mode with significantly raised difficulty. Four additional mechanics are active simultaneously: (1) food has a \emph{lifetime} and disappears after a fixed interval with a visual oscillation warning; (2) food spawns on a 4-second timer regardless of consumption; (3) Mess Food (20\% probability) shrinks the snake by 2 segments and can cause instant death; (4) Cosmic Gems (5\% probability) award +10 points without growing the snake; and (5) the snake's tick rate decreases dynamically with length via \texttt{updateSpeed()}, capped at 80\,ms.
+\end{itemize}
+
+\subsubsection{Food System}
+Five food types are defined in the \code{FOOD\_TYPES} object in \code{game.js}:
+
+\begin{center}
+\begin{tabular}{|l|c|c|c|c|}
+    \hline
+    \textbf{Food} & \textbf{Score} & \textbf{Length} & \textbf{Mode} & \textbf{Lifetime(Beast Mode)}\\
+    \hline
+    Carrot       & +1  & +1  & Both & 8\,s\\
+    Pumpkin Pie  & +3  & +3  & Both & 6\,s\\
+    Golden Apple & 0   & 0   & Both (immunity) & 4\,s\\
+    Mess Food  & $-$2 & $-$2 & Beast & 5\,s\\
+    Cosmic Gem  & +10 & 0   & Beast & 3\,s\\
+    \hline
+\end{tabular}
+\end{center}
+
+Each food item is an instance of the \code{Khana} class, which stores position,
+type, spawn time, and lifetime. The \code{gayab()} method returns \code{true}
+when \code{Date.now() - spawntime > lifetime}, triggering removal in \code{updateFood()}.
+
+\subsubsection{Escalating Speed (Beast Mode)}
+\label{sec:speed}
+Speed is recalculated every tick:
+\[
+    \text{interval (ms)} = \max\!\bigl(80,\; 200 - \log_2(\text{snake.length}) \times 15\bigr)
+\]
+When the computed speed differs from the active interval, \code{clearInterval}
+is called and a new \code{setInterval} is registered with the updated period.
+
+\subsubsection{Immunity Mechanic}
+Eating a Golden Apple sets \code{isImmune = true} for 10 seconds.
+While immune, wall collisions wrap the snake to the opposite edge and
+self-collisions are ignored. In the final 3 seconds (\code{immTimeLeft <= 3000}),
+\code{isBlinking()} returns \code{true} and the snake colour alternates every
+250 ms to warn the player.
+
+\subsubsection{Canvas Rendering and Snake Drawing}
+The game renders on a \code{500x500} px HTML5 Canvas with a 25 px grid.
+The head is drawn as a filled circle (\code{arc}) with direction-aware eyes
+(four \code{arc} calls for white irises and black pupils). Body segments use
+\code{roundRect} for a polished look. The Golden Apple uses a pre-loaded
+\code{Image}; all other foods use emoji rendered with \code{fillText}.
+
+\subsubsection{Food Animations}
+\begin{itemize}[noitemsep]
+    \item \textbf{Pop-in}: \code{food.size} scales from 0 to 1 incrementally
+        over the first frames after spawn.
+    \item \textbf{Expiry pulse (Beast Mode)}: in the last 2 seconds, scale
+        oscillates (\(\sin\)-based) with increasing frequency and amplitude while
+        opacity fades toward 0.3.
+    \item \textbf{Cosmic Gem glow}: a radial gradient and six random sparkle
+        dots are redrawn each frame around the gem emoji.
+\end{itemize}
+
+\subsubsection{Input Handling and Direction Lock}
+Arrow keys and WASD are handled via a single \code{keydown} listener.
+The \code{ISdirectionChanged} flag is set on the first key event of each tick
+and cleared after \code{gameSpeed} ms via \code{setTimeout}, preventing
+multiple direction changes (and the resulting 180\textdegree\ reversal) within
+one frame.
+
+\subsubsection{Scoring System}
+Score is tracked as a standalone integer (\code{score}) decoupled from snake
+length, so Cosmic Gem bonuses (\code{+10} without change in snake length) are reflected accurately. The HUD shows score and session high score as
+three-digit zero-padded strings.
+
+\subsubsection{Game-Over Modal}
+On death, the modal displays: final score, session high score, cause of death,
+survival time, and a formatted timestamp. The modal is \code{static} (cannot be
+dismissed by clicking outside or pressing Escape), ensuring the score is always
+reviewed before restarting.
+
+\subsubsection{Beast Mode Theme (Visual Theme Switching)}
+Selecting Beast Mode adds the \texttt{beast-mode} class to \texttt{document.body}. A comprehensive set of CSS overrides under \texttt{body.beast-mode} then recolours the background gradient, grid lines, corner borders, canvas glow, score text, modal borders, and the title gradient from green to orange/amber -- no JavaScript colour logic is required beyond toggling one class.
+
+\subsubsection{Persistent Score Logging}
+
+On every game-over event, the frontend calls \texttt{sendScore()}, which POSTs a JSON payload to the Flask \texttt{/save\_score} endpoint. The server appends a formatted line to \texttt{history.txt}
+
+% ── ─────────────────────────────────────────────────────────────────────────
+\subsection{Backend Layer \texttt{app.py}}
+
+Flask serves the frontend and exposes three routes:
+
+\begin{itemize}[noitemsep]
+    \item \code{GET /} - returns \code{index.html} from \code{static/}.
+    \item \code{GET /<path:filename>} - returns any other static asset
+        (CSS, JS, images).
+    \item \code{POST /save\_score} - validates the JSON body for the five
+        required fields (\code{name}, \code{score}, \code{cause},
+        \code{duration}, \code{mode}), stamps the current time, and appends
+        one line to \code{history.txt}. Returns HTTP 400 on missing fields,
+        200 on success.
+\end{itemize}
+
+% ── ─────────────────────────────────────────────────────────────────────────
+\subsection{Admin Layer \texttt{admin.sh}}
+
+A terminal TUI with seven main-menu options:
+
+\begin{enumerate}[noitemsep]
+    \item \textbf{Query by username} - tabular view of all records for a
+        player, sorted newest first.
+    \item \textbf{View recent games} - last $n$ lines piped through
+        \code{less -R}.
+    \item \textbf{Analytics} - by username, by timestamp (with optional
+        time-range filter), or across the entire file; outputs global
+        aggregates and a per-user performance and game-stats table.
+    \item \textbf{Delete entries} - by username, by timestamp/time-range,
+        or by malformed line (regex validation). All deletions require
+        explicit confirmation.
+    \item \textbf{Log rotation} - archives \code{history.txt} to a
+        timestamped \code{.tar.gz}, then truncates the live file to the
+        10 most recent entries.
+    \item \textbf{View by sorting} - display sorted by username, timestamp,
+        score, or duration via \code{sort | less}.
+    \item \textbf{Exit} - with confirmation prompt.
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section{How the Three Layers Communicate}
+
+The project follows a three-tier architecture: \textbf{Frontend (Browser)}
+$\rightarrow$ \textbf{Backend (Flask)} $\rightarrow$ \textbf{Data Layer
+(\texttt{history.txt} + \texttt{admin.sh})}.
+
+\subsection{Frontend to Flask: HTTP POST}
+
+When a game ends, \code{game.js} calls \code{sendScore()}, which sends an
+asynchronous \code{fetch} POST request to the Flask server with a JSON body:
+
+\begin{lstlisting}[language=JavaScript,
+    caption={game.js -- sendScore() (lines \textasciitilde 480--500)}]
+async function sendScore(sc, cause, dur, username, gameMode) {
+  const response = await fetch("http://127.0.0.1:5000/save_score", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept":       "application/json"
+    },
+    body: JSON.stringify({
+      name: username, score: sc,
+      cause: cause,   duration: dur,
+      mode: gameMode
+    })
+  });
+  const data = await response.json();
+  console.log("Score saved:", data);
+}
+\end{lstlisting}
+
+The five JSON fields (\code{name}, \code{score}, \code{cause}, \code{duration},
+\code{mode}) form the agreed API contract between the two layers.
+\code{sendScore()} is called inside \code{gameOver()} immediately after the
+game state is frozen and the modal is displayed.
+
+\subsection{Flask to \texttt{history.txt}: File Append}
+
+Flask's \code{/save\_score} route validates the data sent by frontend, constructs a
+timestamped record, and appends it to history.txt:
+
+\begin{lstlisting}[language=Python,
+    caption={app.py -- /save\_score route}]
+@app.route("/save_score", methods=['POST'])
+def validate():
+    data = request.get_json()
+    required = ["name", "score", "cause", "duration", "mode"]
+    for item in required:
+        if item not in data:
+            return jsonify({"error": f"missing {item}"}), 400
+
+    now    = dt.now()
+    t      = now.strftime("%Y-%m-%d %H:%M:%S")
+    output = (f"[{t}] {data['name']} | {data['score']} | "
+              f"{data['cause']} | {data['duration']} | {data['mode']}\n")
+
+    with open("history.txt", "a") as f:
+        f.write(output)
+
+    return jsonify({"message": "Save was successful"}), 200
+\end{lstlisting}
+
+The file is opened in append mode (\code{"a"}), so each new line is added
+without overwriting existing data. HTTP 400 is returned if any field is absent,
+preventing malformed entries.
+
+\subsection{\texttt{history.txt} to \texttt{admin.sh}: Direct File Reads}
+
+\code{admin.sh} reads \code{history.txt} directly with Unix text tools.
+No Flask involvement is needed for administrative operations:
+
+\begin{lstlisting}[language=bash,
+    caption={admin.sh -- analytics pipeline (excerpt)}]
+# Grep records for a specific user, pipe to awk for statistics
+grep -E "] $user \|" "$File" | while read -r line; do
+    # Optional date/time filtering ...
+    echo "$line"
+done | awk -F'[|]' '
+    { score = $2+0; sumSCORE += score; count+=1 }
+    END { printf "Mean score: %.2f\n", sumSCORE/count }
+'
+\end{lstlisting}
+
+For delete and rotation operations, \code{admin.sh} writes back to
+\code{history.txt} using a temporary file pattern
+(\code{grep ... > \$tmp \&\& mv \$tmp \$File}), ensuring the original file
+is never partially overwritten if a command fails.Query of a user , just prints the user data in a formated manner using \code{printf} and sorted by most recent entries using sort.The entire code is running in a while loop , can be easily navigated using instructions given while running the code.[q to return to main menu , Enter to continue after the end of an option].
+
+\subsection{Communication Summary}
+
+\begin{center}
+\begin{tabular}{rcl}
+    \textbf{Browser} &
+    $\xrightarrow{\;\texttt{POST /save\_score} \text{ (JSON)}\;}$ &
+    \textbf{Flask (\texttt{app.py})} \\[4pt]
+    \textbf{Flask (\texttt{app.py})} &
+    $\xrightarrow{\;\texttt{open("history.txt","a")}\;}$ &
+    \textbf{\texttt{history.txt}} \\[4pt]
+    \textbf{\texttt{admin.sh}} &
+    $\xleftrightarrow{\;\text{read / write directly}\;}$ &
+    \textbf{\texttt{history.txt}} \\
+\end{tabular}
+\end{center}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section{Format of \texttt{history.txt} and Rationale}
+
+\subsection{Specification}
+
+Each game session appends one line:
+
+\begin{lstlisting}[numbers=none]
+[YYYY-MM-DD HH:MM:SS] <username> | <score> | <cause> | <duration_s> | <mode>
+\end{lstlisting}
+
+\noindent\textbf{Example entries:}
+\begin{lstlisting}[numbers=none]
+[2025-04-15 14:32:07] Alice | 23 | WALL      | 47 | beast
+[2025-04-15 14:35:12] Bob   | 5  | SELF      | 12 | classic
+[2025-04-15 14:38:55] Alice | 31 | MESS_FOOD | 63 | beast
+\end{lstlisting}
+
+\noindent Fields: timestamp (in brackets), username, integer score, cause of
+death (\code{WALL}/\code{SELF}/\code{MESS\_FOOD}), duration in seconds,
+game mode (\code{classic}/\code{beast}).
+
+\subsection{Rationale}
+
+\begin{enumerate}
+
+    \item \textbf{Pipe delimiter for reliable \texttt{awk} splitting.}
+        The \code{|} character is extremely unlikely to appear in usernames or
+        cause strings, making \code{awk -F'[|]'} safe and fast. Commas and whitespaces would
+        conflict with names; tabs are invisible and easy to lose track of in an editor.
+
+    \item \textbf{Timestamp in square brackets.}
+        \code{[YYYY-MM-DD HH:MM:SS]} sorts lexicographically in chronological
+        order, so \code{sort -k1,1} is sufficient for temporal ordering -- no
+        date parsing required. The brackets let \code{grep -oE} extract the
+        full timestamp with a single simple pattern.
+
+
+    \item \textbf{Less complexity.}
+         Choosing simple pipes to seperate data makes it really easily to parse data using cut and sort
+
+
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section{Hurdles Faced and How We Overcame Them}
+
+\subsection{Interval Stacking on Restart}
+\textbf{Problem:} Pressing Spacebar multiple times, or restarting rapidly, without
+clearing the previous interval first, caused multiple \texttt{setInterval} calls to stack, making the snake move at double or triple speed.
+
+\noindent\textbf{Solution:} \texttt{clearInterval(gameInterval)} and \texttt{clearInterval(spawnInterval)} are called unconditionally at the start of \texttt{handleStartKey()} before any new interval is created. Additionally, a \texttt{canStart} flag with a 300\,ms cooldown prevents the spacebar handler from firing again immediately after being triggered.
+
+
+\subsection{180-Degree Reversal Bug}
+\textbf{Problem:} Pressing two opposite keys (e.g.\ Right then Left) within a
+single \code{setInterval} tick allowed the snake to reverse direction into itself,
+causing instant self-collision death.
+
+\noindent\textbf{Solution:} Introduced the boolean flag \texttt{ISdirectionChanged}. It is set to \texttt{true} on any keydown event and cleared after \texttt{gameSpeed} milliseconds via \texttt{setTimeout}. Any keydown while it is \texttt{true} is ignored, allowing at most one direction change per tick regardless of typing speed.
+\begin{lstlisting}[language=JavaScript]
+document.addEventListener("keydown", (e) => {
+    if (ISdirectionChanged) return;
+    // ... update direction ...
+    ISdirectionChanged = true;
+    setTimeout(() => { ISdirectionChanged = false; }, gameSpeed);
+});
+\end{lstlisting}
+
+\subsection{Immunity Glow Bleeding onto Food}
+\textbf{Problem:} \texttt{ctx.shadowBlur} set for the immune snake's glow effect bled onto the emoji food drawn afterwards, giving all food items a coloured halo.
+
+\noindent\textbf{Solution:} Wrapped the entire snake-drawing loop in \texttt{ctx.save()} / \texttt{ctx.restore()}. The food drawing loop runs after \texttt{ctx.restore()}, so the shadow state is fully reset before any food emoji is rendered.
+
+\subsection{Global Variable Scope in \texttt{admin.sh}}
+\textbf{Problem:} \code{FILTER\_DATE} was set inside \code{availableTime()} via
+the nested helper \code{getUserEnteredTime()}, but because Bash child functions
+cannot write back to a parent's \code{local} variables, the value was lost when
+the caller tried to use it , and returns are messy to deal with for so many use calls of availableTime() in different parts of analytics.
+
+\noindent\textbf{Solution:} \code{FILTER\_DATE}, \code{FILTER\_START},
+\code{FILTER\_END}, and \code{FILTER\_MODE} were used as script-level global
+variables, explicitly reset to empty strings at the top of each analytics or
+delete operation to prevent previous values from leaking between calls.
+
+
+\subsection{Windows CRLF Line Endings Breaking \texttt{grep}/\texttt{awk}}
+\textbf{Problem:} On machines where Flask ran under WSL or where
+\code{history.txt} was edited in a Windows text editor, lines had
+\code{\textbackslash r\textbackslash n} endings. Patterns like
+\code{grep -E "\textbackslash] \$user \textbackslash|"} failed because the
+\code{\textbackslash r} was silently appended to the last field, corrupting
+\code{awk} field values.
+
+\noindent\textbf{Solution:} \code{admin.sh} strips carriage returns at startup
+before any other operation:
+\begin{lstlisting}[language=bash]
+sed -i 's/\r//g' "$File"
+\end{lstlisting}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section{What We Would Do Differently with 10 More Hours}
+
+\begin{enumerate}
+
+
+    \item \textbf{Mobile and touch controls.}
+        Add on-screen directional buttons and swipe-gesture detection so the game is fully playable on phones and tablets.
+        The canvas scales correctly already; the missing piece is a touch input
+        layer in \code{game.js}.
+
+    \item \textbf{Sound effects.}
+        Add a crunch on eating food, a buzz on death,
+        and a short jingle on a new high score. Beast Mode could have an
+        intense background track that speeds up with the snake.
+
+    \item \textbf{Smooth snake animation with \texttt{requestAnimationFrame}.}
+    The current \texttt{setInterval}-based loop produces jerky motion at high speeds. Replacing it with \texttt{requestAnimationFrame} and delta-time interpolation would give silky-smooth movement independent of frame rate.
+
+    \item \textbf{Admin web dashboard.}
+        Build a password-protected \code{/admin} Flask route that renders the
+        analytics as interactive Chart.js charts -- removing dependence on a
+        terminal session for administrative tasks.
+
+    \item \textbf{Adding more colours to the admin script.}
+        Add background colours and enhance text colours to each part of the script . Making the whole experience more fun!
+
+    \item \textbf{Automated tests.}
+        Write \code{pytest} tests for Flask endpoint edge cases (missing fields,
+        malformed JSON, wrong HTTP method) and a \code{bats} test suite for the
+        critical Bash functions (\code{timeInRange}, deletion logic, rotation).
+
+    \item \textbf{Add a live leaderboard.}
+        A leaderboard using data from history.txt using matplotlib which will be fetched back to js to display. 
+
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\section{Bibliography}
+
+\begin{thebibliography}{99}
+
+\bibitem{flask}
+    Pallets Projects.
+    \textit{Flask Documentation (3.x)}.
+    Available at: \url{https://flask.palletsprojects.com/}
+
+\bibitem{bootstrap}
+    Bootstrap Team.
+    \textit{Bootstrap 5.3 Documentation}.
+    Available at: \url{https://getbootstrap.com/docs/5.3/}
+
+\bibitem{mdn-canvas}
+    Mozilla Developer Network.
+    \textit{Canvas API - Web APIs}.
+    Available at: \url{https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API}
+
+\bibitem{mdn-roundrect}
+    Mozilla Developer Network.
+    \textit{CanvasRenderingContext2D: roundRect() method}.
+    Available at:
+    \url{https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/roundRect}
+
+\bibitem{ANSI-escape sequence}
+    Github 
+    \textit{ANSI Escape Sequences Reference}.
+    Available at:
+    \url{https://gist.github.com/JBlond/2fea43a3049b38287e5e9cefc87b2124}
+
+\bibitem{mdn-setinterval}
+    Mozilla Developer Network.
+    \textit{setInterval() -- Web APIs}.
+    Available at: \url{https://developer.mozilla.org/en-US/docs/Web/API/setInterval}
+
+\bibitem{gfonts}
+    Google Fonts.
+    \textit{Share Tech Mono}.
+    Available at: \url{https://fonts.google.com/specimen/Share+Tech+Mono}
+
+
+\bibitem{awk}
+    Free Software Foundation.
+    \textit{The GNU Awk User's Guide}.
+    Available at: \url{https://www.gnu.org/software/gawk/manual/gawk.html}
+
+\bibitem{python-datetime}
+    Python Software Foundation.
+    \textit{datetime -- Basic date and time types}.
+    Available at: \url{https://docs.python.org/3/library/datetime.html}
+
+\end{thebibliography}
+
+\end{document}
