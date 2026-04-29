@@ -16,14 +16,17 @@ def static_files(filename):
 def validate():
     data = request.get_json()
 
-    required=["name" , "score" , "cause" , "duration"]
+    required=["name" , "score" , "cause" , "duration","mode"]
 
     for item in required:
         if item not in data:
-            return jsonify({"error" : f"missing{item}"}) , 400
+            return jsonify({"error" : f"missing {item}"}) , 400
     now  = dt.now()
     t = now.strftime("%Y-%m-%d %H:%M:%S")
-    output = f"[{t}] {data['name']} | {data['score']} | {data['cause']} | {data['duration']}\n"
+    output = f"[{t}] {data['name']} | {data['score']} | {data['cause']} | {data['duration'] | {data['mode']}}\n"
     with open("history.txt","a") as f:
         f.write(output)
     return jsonify({"message" : "Save was successful"}),200
+
+if __name__ == '__main__':
+    app.run(host="127.0.0.1", port=5000, debug=True)
