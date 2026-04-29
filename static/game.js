@@ -12,6 +12,21 @@ window.onload = () => {
   });
 };
 
+let gameMode = "classic"; //default mode
+
+function selectMode(mode){
+    gameMode = mode;
+    
+    document.getElementById("btn-classic").classList.toggle("active", mode === "classic");
+    document.getElementById("btn-beast").classList.toggle("active", mode === "beast");
+
+    document.getElementById("rules-classic").classList.toggle("d-none", mode !== "classic");
+    document.getElementById("rules-beast").classList.toggle("d-none", mode !== "beast");
+
+    //theme change
+    document.body.classList.toggle("beast-mode", mode === "beast");
+}
+
 // Open modal from landing page
 function openStartModal() {
   startModal.show();
@@ -28,6 +43,13 @@ function enterGame() {
 
   // Show game screen
   document.getElementById("gameScreen").classList.remove("d-none");
+
+  const logo = document.getElementById("logo");
+  if(gameMode === "beast"){
+    logo.src = "images/snake_logo_beast.png";
+  } else {
+    logo.src = "images/snake_logo_sample.png";
+  }
 
   // Start game logic
   startGame(0);
@@ -52,8 +74,9 @@ let gameInterval;
 
 let score = 0;
 
+//golden apple
 const goldenseb = new Image();
-goldenseb.src = 'images/golden_apple.png';
+goldenseb.src = 'images/golapple.png';
 goldenseb.onload = () => {
     console.log("Golden apple loaded");
 };
@@ -123,11 +146,20 @@ function spawnFood(){
     // Giving different types of food different probabilities of spawning
     let floatvalue = Math.random();
     let i;
-    if(floatvalue<0.4) i = 0; //carrot with 40% probability
-    // else if(floatvalue<0.6) i = 1; //pumpkin pie with 20% probability
-    else if(floatvalue<0.75) i = 2; //golden apple with 15% probability
-    else if(floatvalue<0.95) i = 3; //Mess food with 20% probability
-    else i =4; //cosmic gem with 5% probability
+    
+    if(gameMode === "classic"){
+        if(floatvalue<0.55) i = 0; //carrot with 55% probability
+        // else if(floatvalue<0.85) i = 1; //pumpkin pie with 30% probability
+        else i = 2; //golden apple with 15% probability
+    }
+    
+    else{
+        if(floatvalue<0.4) i = 0; //carrot with 40% probability
+        else if(floatvalue<0.6) i = 1; //pumpkin pie with 20% probability
+        else if(floatvalue<0.75) i = 2; //golden apple with 15% probability
+        else if(floatvalue<0.95) i = 3; //Mess food with 20% probability
+        else i =4; //cosmic gem with 5% probability
+    }
 
     const type = validtypes[i];
     const foodie = FOOD_TYPES[type];
@@ -144,7 +176,7 @@ function spawnFood(){
 
 // removes expired food
 function updateFood(){
-    foods = foods.filter(food => !food.gayab());
+    if(gameMode === "beast") foods = foods.filter(food => !food.gayab());
 
     //Food popping animation
     foods.forEach(food => {
@@ -155,6 +187,9 @@ function updateFood(){
 
 // to increase speed of snake with length
 function updateSpeed(){
+    
+    if(gameMode === "classic") return;
+
     // 80ms = max speed cap at length of 256
     let speed = Math.max(80, 200 - Math.log2(snake.length)*15);
 
@@ -303,6 +338,9 @@ function snakechalna() {
         applyFoodEffect(food);
         foods.splice(i,1);
         ateFood=true;
+
+        if(gameMode === "classic") spawnFood();
+
         break;
     }
   }
@@ -347,24 +385,47 @@ function draw(){
         //colour system
         let headColour;
         let bodyColour;
-        if(isImmune){
-            if(isBlinking() && !blinkOn){
+        
+        if(gameMode === "classic"){
+            if(isImmune){
+                if(isBlinking() && !blinkOn){
+                    headColour = "#00FF00";
+                    bodyColour = "#32CD32";
+                }
+                else{ //this else block represents when snake is immune, not blinking and if blinking, in the on state  
+                    headColour = "#00E5FF";
+                    bodyColour = "#00FFFF";
+                    
+                    //glow
+                    cxt.shadowColor = "#00FFFF";
+                    cxt.shadowBlur = 15;
+                }
+            }
+            else{
                 headColour = "#00FF00";
                 bodyColour = "#32CD32";
             }
-            else{ //this else block represents when snake is immune, not blinking and if blinking, in the on state  
-                headColour = "#00E5FF";
-                bodyColour = "#00FFFF";
-                
-                //glow
-                cxt.shadowColor = "#00FFFF";
-                cxt.shadowBlur = 15;
-                
-            }
         }
+
         else{
-            headColour = "#00FF00";
-            bodyColour = "#32CD32";
+            if(isImmune){
+                if(isBlinking() && !blinkOn){
+                    headColour = "#FF4500";
+                    bodyColour = "#CC2200";
+                }
+                else{ //this else block represents when snake is immune, not blinking and if blinking, in the on state  
+                    headColour = "#FF0000";
+                    bodyColour = "#FF2200";
+                    
+                    //glow
+                    cxt.shadowColor = "#FF2200";
+                    cxt.shadowBlur = 15;
+                }
+            }
+            else{
+                headColour = "#FF8C00";
+                bodyColour = "#FF6A00";
+            }
         }
         
         if (index === 0) {
@@ -449,17 +510,35 @@ function draw(){
         cxt.fill();
 
         cxt.lineWidth = 2;
-        if(isImmune){
-            if(isBlinking() && !blinkOn){
+
+        if(gameMode === "classic"){
+            if(isImmune){
+                if(isBlinking() && !blinkOn){
+                    cxt.strokeStyle = "#52E647";
+                }
+                else{
+                    cxt.strokeStyle = "#66f5f5";
+                }
+            }
+            else{ 
                 cxt.strokeStyle = "#52E647";
             }
-            else{
-                cxt.strokeStyle = "#66f5f5";
+        }
+
+        else{
+            if(isImmune){
+                if(isBlinking() && !blinkOn){
+                    cxt.strokeStyle = "#CC2200";
+                }
+                else{
+                    cxt.strokeStyle = "#FF4400";
+                }
+            }
+            else{ 
+                cxt.strokeStyle = "#FF6A00";
             }
         }
-        else{ 
-            cxt.strokeStyle = "#52E647";
-        }
+
         cxt.stroke();
     }
     });
@@ -485,7 +564,7 @@ function draw(){
         cxt.translate(-foodcenterX, -foodcenterY);
     
         if(food.type === "golden_apple"){
-            cxt.drawImage(goldenseb, food.x, food.y, box, box);
+            cxt.drawImage(goldenseb, food.x, food.y, box*1.2, box*1.2);
         }
 
         else{
@@ -536,6 +615,9 @@ function draw(){
 }
 
 function getFoodScale(foodie){
+    
+    if(gameMode === "classic") return 1;
+
     let foodTimeElapsed = Date.now()-foodie.spawntime;
     let foodTimeLeft = foodie.lifetime-foodTimeElapsed;
     
@@ -581,10 +663,15 @@ function handleStartKey(e){
         
         // to prevent stacking
         clearInterval(gameInterval);
-        clearInterval(spawnInterval);
+        if(gameMode === "beast"){
+            clearInterval(spawnInterval);
+        }
 
         spawnFood();
-        spawnInterval = setInterval(spawnFood,4000);
+
+        if(gameMode === "beast"){
+            spawnInterval = setInterval(spawnFood,4000);
+        }
         gameInterval = setInterval(game,gameSpeed);
         
         setTimeout(() => {
@@ -624,6 +711,7 @@ function gameOver(sc, hs, causeOfDeath) {
     highscore = (sc>hs)?sc:hs;
 
     let gameOverMessage = document.getElementById("modal-title");
+
     if(sc<=hs){
         gameOverMessage.innerHTML = "Game Over💀";
     }
@@ -631,12 +719,17 @@ function gameOver(sc, hs, causeOfDeath) {
         gameOverMessage.innerHTML = "New Highscore🎉";
     }
 
+    const now = new Date();
+    const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+    const dateString = now.toLocaleDateString([], {day:'2-digit', month:'short', year:'numeric'});
+
     document.getElementById("finalScore").innerText = "Score: " + sc;
     document.getElementById("highestScore").innerText = "Highest Score: " + highscore;
     document.getElementById("cause").innerText = "Cause: " + causeOfDeath;
     document.getElementById("duration").innerText = "Time Survived: " + duration + "s";
+    document.getElementById("timestamp").innerText = `${dateString}, ${timeString}`;
 
-    sendScore(sc, causeOfDeath, duration, username);
+    sendScore(sc, causeOfDeath, duration, username, gameMode);
     
     gameOverModal.show();
 }
@@ -660,7 +753,6 @@ function restartGame(){
 const Score = document.getElementById('score');
 
 function updateScore(){
-    // let currentScore = snake.length-1;
     Score.textContent = score.toString().padStart(3, '0');
 }
 
@@ -668,9 +760,10 @@ const HighScore = document.getElementById('highScore');
 
 function updateHighScore(){
     HighScore.textContent = highscore.toString().padStart(3,'0');
+    // document.getElementById("session-highscore").innerText = "High Score: " + highscore.toString().padStart(3,'0');
 }
 
-async function sendScore(sc, cause, dur, username) {
+async function sendScore(sc, cause, dur, username, gameMode) {
   try {
     const response = await fetch("http://127.0.0.1:5000/save_score", {
       method: "POST",
@@ -682,7 +775,8 @@ async function sendScore(sc, cause, dur, username) {
         name: username,
         score: sc,
         cause: cause,
-        duration: dur
+        duration: dur,
+        mode: gameMode
       })
     });
 
