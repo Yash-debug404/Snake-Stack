@@ -160,22 +160,6 @@ body::after {
   animation: glitch 0.4s steps(1) infinite;
 }
 
-
-/* Landing screen styling */
-/* #landingScreen .game-title {
-  text-shadow: 0 0 20px #28a745;
-} */
-
-/* #landingScreen button {
-  font-size: 1.2rem;
-  box-shadow: 0 0 15px rgba(40, 167, 69, 0.6);
-} */
-/* Smooth transitions */
-/* #landingScreen {
-  transition: all 0.5s ease;
-  width: 70vw;
-} */
-
 /* Canvas styling */
 canvas {
   background-color: yellow;
@@ -194,10 +178,19 @@ canvas {
   z-index: 10;
 }
 
+.mode-btn.active {
+  opacity: 1;
+  filter: brightness(1.3);
+  box-shadow: 0 0 10px currentColor;
+}
+.mode-btn:not(.active) {
+  opacity: 0.75;
+}
+
 /*desiging start modal*/
 #startModal .modal-content {
   background: radial-gradient(circle at center, #000, #091d09);
-   border: 2px solid rgba(0, 255, 136, 0.5);
+   border: 3px solid rgba(0, 255, 136, 0.5);
   border-radius: 6px;
   box-shadow: 0 0 40px rgb(18, 63, 22);
   font-family: 'Share Tech Mono', monospace !important;
@@ -242,10 +235,15 @@ canvas {
   color:transparent;
   text-shadow: 0 0 0 gold, 0px 0px 5px yellow;
 }
+
 /*desiging gameovermodal modal*/
+#gameOverModal .modal-dialog {
+  max-width: 400px;
+}
+
 #gameOverModal .modal-content {
   background: radial-gradient(circle at center, #000, #091d09);
-   border: 2px solid rgba(0, 255, 136, 0.5);
+   border: 3px solid rgba(0, 255, 136, 0.5);
   border-radius: 6px;
   box-shadow: 0 0 40px rgb(17, 46, 19);
   font-family: 'Share Tech Mono', monospace !important;
@@ -277,9 +275,9 @@ canvas {
 }
 
 #logo {
-  width: 250px;
+  width: 750px;
   position: absolute;
-  top: 42%;
+  top: 45%;
   left: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -289,14 +287,129 @@ canvas {
 #instruction-text {
   position: absolute;
   top: 73%;
-  left: 12%;
-  color: #39ff14;
-  text-shadow: 0 0 8px #39ff14, 0 0 20px #39ff14, 0 0 40px #39ff14;
-  width: 300px;
+  left: 6%;
+  
+  color: #B6FF00;
+  text-shadow:
+    0 0 8px #B6FF00,
+    0 0 16px #39FF14;  width: 350px;
   text-transform: capitalize;
   padding: 30px;
   margin: 0;
 }
+
+/* Beast mode design changes */
+body.beast-mode {
+  background: radial-gradient(circle at center, #000, #1a0e00);
+}
+
+body.beast-mode::before {
+  background-image:
+    linear-gradient(rgba(255, 149, 0, 0.06) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgba(255, 149, 0, 0.06) 1.5px, transparent 1.5px);
+}
+
+body.beast-mode .corner {
+  border-color: #ff9500;
+}
+
+body.beast-mode .particle {
+  background: #ff9500;
+}
+
+/* Beast mode canvas */
+body.beast-mode canvas {
+  border-color: #ff9500;
+  box-shadow: 0 0 20px rgba(255, 149, 0, 0.7);
+}
+
+body.beast-mode .game-border-2 {
+  border-color: #ff9500;
+  box-shadow:
+    0 0 10px #ff9500,
+    0 0 20px rgba(255,149,0,0.6),
+    0 0 40px rgba(255,149,0,0.3);
+}
+
+body.beast-mode #score {
+  color: #ffb347;
+}
+
+body.beast-mode #highScore {
+  color: #ffd9a0;
+}
+
+body.beast-mode #instruction-text {
+  color: #ff9500;
+  text-shadow: 0 0 8px #ff9500, 0 0 16px #ff6a00;
+}
+
+body.beast-mode .canva-title {
+  background: linear-gradient(135deg, #ff6a00 0%, #ffb347 50%, #ff6a00 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(2px 2px 2px #ff6a00);
+}
+
+/* Beast mode start modal */
+body.beast-mode #startModal .modal-content {
+  background: radial-gradient(circle at center, #000, #1a0800);
+  border: 3px solid rgba(255, 149, 0, 0.5);
+  box-shadow: 0 0 40px rgb(80, 40, 0);
+}
+
+body.beast-mode #startModal .modal-header {
+  background: linear-gradient(135deg, #1a0800 0%, #000000 50%, #1a0800 100%);
+  border-bottom: 1px solid rgba(255, 149, 0, 0.2);
+}
+
+body.beast-mode #startModal #username {
+  background: #0d0500;
+  border: 1px solid #ff9500;
+  color: white;
+}
+
+body.beast-mode #startModal #username:focus {
+  border-color: #ff9500;
+  box-shadow: 0 0 8px rgba(255, 149, 0, 0.3);
+}
+
+body.beast-mode #startModal .modal-footer {
+  background: linear-gradient(135deg, #1a0800 0%, #000000 50%, #1a0800 100%);
+  border-top: 1px solid rgba(255, 149, 0, 0.2);
+}
+
+body.beast-mode #startModal .btn-success {
+  border-color: #ff9500;
+  color: #ff9500;
+}
+
+body.beast-mode #startModal .btn-success:hover {
+  background: rgba(255, 149, 0, 0.1);
+}
+
+/* Beast mode game over modal */
+body.beast-mode #gameOverModal .modal-content {
+  background: radial-gradient(circle at center, #000, #1a0800);
+  border-color: rgba(255, 149, 0, 0.5);
+  box-shadow: 0 0 40px rgb(80, 40, 0);
+}
+
+body.beast-mode #gameOverModal .modal-header,
+body.beast-mode #gameOverModal .modal-footer {
+  background: linear-gradient(135deg, #1a0800 0%, #000000 50%, #1a0800 100%);
+  border-color: rgba(255, 149, 0, 0.2);
+}
+
+body.beast-mode #gameOverModal .btn {
+  border-color: #ff9500;
+  color: #ff9500;
+}
+
+body.beast-mode #gameOverModal .btn:hover {
+  background: rgba(255, 149, 0, 0.1);
+}
+
 
 .scores {
   display: flex;
@@ -335,13 +448,17 @@ canvas {
 }
 
 .game-border-2 {
-  border: #00e5cc solid 8px;
+  border: #39FF14 solid 6px;
   border-radius: 26px;
-  box-shadow: inset 0 0 0 10px #00e5cc;
+  box-shadow:
+  0 0 10px #39FF14,
+  0 0 20px rgba(57,255,20,0.6),
+  0 0 40px rgba(57,255,20,0.3);
+  /* box-shadow: inset 0 0 0 10px #00e5cc; */
 }
 
 .game-border-3 {
-  border: #050f1a solid 30px;
+  border: #050f1a solid 5px;
   border-radius: 20px;
   box-shadow: inset 0 0 0 5px #050f1a;
   background-color: #071a1a;
