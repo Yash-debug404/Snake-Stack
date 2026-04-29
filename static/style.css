@@ -197,7 +197,7 @@ canvas {
 /*desiging start modal*/
 #startModal .modal-content {
   background: radial-gradient(circle at center, #000, #091d09);
-   border: 2px solid rgba(0, 255, 136, 0.5);
+   border: 3px solid rgba(0, 255, 136, 0.5);
   border-radius: 6px;
   box-shadow: 0 0 40px rgb(18, 63, 22);
   font-family: 'Share Tech Mono', monospace !important;
@@ -277,9 +277,9 @@ canvas {
 }
 
 #logo {
-  width: 250px;
+  width: 750px;
   position: absolute;
-  top: 42%;
+  top: 45%;
   left: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -289,10 +289,18 @@ canvas {
 #instruction-text {
   position: absolute;
   top: 73%;
-  left: 12%;
-  color: #39ff14;
-  text-shadow: 0 0 8px #39ff14, 0 0 20px #39ff14, 0 0 40px #39ff14;
-  width: 300px;
+  left: 6%;
+  /* text-shadow: 0 0 8px #39ff14, 0 0 20px #39ff14, 0 0 40px #39ff14; */
+  /* color: #39FF14;
+  text-shadow:
+    0 0 5px #39FF14,
+    0 0 10px rgba(57,255,20,0.8),
+    0 0 20px rgba(57,255,20,0.5); */
+  
+  color: #B6FF00;
+  text-shadow:
+    0 0 8px #B6FF00,
+    0 0 16px #39FF14;  width: 350px;
   text-transform: capitalize;
   padding: 30px;
   margin: 0;
@@ -335,13 +343,17 @@ canvas {
 }
 
 .game-border-2 {
-  border: #00e5cc solid 8px;
+  border: #39FF14 solid 6px;
   border-radius: 26px;
-  box-shadow: inset 0 0 0 10px #00e5cc;
+  box-shadow:
+  0 0 10px #39FF14,
+  0 0 20px rgba(57,255,20,0.6),
+  0 0 40px rgba(57,255,20,0.3);
+  /* box-shadow: inset 0 0 0 10px #00e5cc; */
 }
 
 .game-border-3 {
-  border: #050f1a solid 30px;
+  border: #050f1a solid 5px;
   border-radius: 20px;
   box-shadow: inset 0 0 0 5px #050f1a;
   background-color: #071a1a;

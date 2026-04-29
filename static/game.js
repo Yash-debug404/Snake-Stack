@@ -46,9 +46,11 @@ let highscore = 0;
 let gameStarted = false;
 
 let isImmune = false; //immunity status
-let gameSpeed = 10;
+let gameSpeed = 200;
 let spawnInterval;
 let gameInterval;
+
+let score = 0;
 
 const goldenseb = new Image();
 goldenseb.src = 'images/golden_apple.png';
@@ -87,6 +89,13 @@ const FOOD_TYPES = {
         shrink: 2,
         effect: "none",
         lifetime: 5000
+    },
+    cosmic_gem: {
+        emoji: "💎",
+        grow: 0,
+        shrink: 0,
+        effect: "bonus",
+        lifetime: 3000
     }
 };
 
@@ -115,9 +124,10 @@ function spawnFood(){
     let floatvalue = Math.random();
     let i;
     if(floatvalue<0.4) i = 0; //carrot with 40% probability
-    else if(floatvalue<0.6) i = 1; //pumpkin pie with 20% probability
+    // else if(floatvalue<0.6) i = 1; //pumpkin pie with 20% probability
     else if(floatvalue<0.75) i = 2; //golden apple with 15% probability
-    else i = 3; //Mess food with 25% probability
+    else if(floatvalue<0.95) i = 3; //Mess food with 20% probability
+    else i =4; //cosmic gem with 5% probability
 
     const type = validtypes[i];
     const foodie = FOOD_TYPES[type];
@@ -167,15 +177,17 @@ function applyFoodEffect(food){
         for(let i=0; i<foodie.grow; i++){
             snake.push({...snake[snake.length-1]});
         }
+        score += foodie.grow;
     }
 
     //Shrink snake
     if(foodie.shrink!=0 && !isImmune){
         for(let i=0; i<foodie.shrink; i++){
             snake.pop();
-            if(snake.length<1) gameOver(0, highscore, "MESS_FOOD");
+            if(snake.length<1) gameOver(score>=2?score-2:0, highscore, "MESS_FOOD");
             else continue;
         }
+        score -= foodie.shrink;
     }
 
     //Immunity
@@ -188,6 +200,11 @@ function applyFoodEffect(food){
         }
 
         immunityTimeout = setTimeout(() => isImmune = false, immunityDuration);
+    }
+
+    //cosmic gem
+    if(foodie.effect === "bonus"){
+        score += 10;
     }
 
     updateScore();
@@ -264,14 +281,14 @@ function snakechalna() {
   }
   else{
     if(head.x<0 || head.y<0 || head.x>=canva.width || head.y>=canva.height){
-        gameOver(snake.length-1, highscore, "WALL");
+        gameOver(score, highscore, "WALL");
         return;
     }
   }
 
   //SELF COLLISION DEATH
   if((snake.some(part => part.x === head.x && part.y === head.y)) && !isImmune){
-    gameOver(snake.length-1, highscore, "SELF");
+    gameOver(score, highscore, "SELF");
     return;
   }
 
@@ -470,8 +487,42 @@ function draw(){
         if(food.type === "golden_apple"){
             cxt.drawImage(goldenseb, food.x, food.y, box, box);
         }
+
         else{
             //emoji settings
+
+            if(food.type === "cosmic_gem"){
+            // draw glow behind the gem
+                cxt.save();
+
+                // outer glow
+                let grad = cxt.createRadialGradient(foodcenterX, foodcenterY, 5, foodcenterX, foodcenterY, box * 0.9);
+                grad.addColorStop(0, "rgba(180, 120, 255, 0.9)");
+                grad.addColorStop(0.5, "rgba(120, 60, 255, 0.4)");
+                grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+                cxt.fillStyle = grad;
+
+                cxt.beginPath();
+                cxt.arc(foodcenterX, foodcenterY, box * 0.9, 0, Math.PI * 2);
+                cxt.fill();
+
+                // sparkles
+                for(let i = 0; i < 6; i++){
+                    let angle = Math.random() * Math.PI * 2;
+                    let r = box * (0.6 + Math.random() * 0.4);
+                    let x = foodcenterX + Math.cos(angle) * r;
+                    let y = foodcenterY + Math.sin(angle) * r;
+                    let size = 1 + Math.random() * 2;
+
+                    let hueShift = 150 + Math.random()*100;
+                    cxt.fillStyle = `rgba(${hueShift},150,255, ${0.6 + Math.random()*0.4})`;
+                    cxt.beginPath();
+                    cxt.arc(x, y, size, 0, Math.PI * 2);
+                    cxt.fill();
+                }
+
+                cxt.restore();
+            }
             cxt.font = `${box}px Arial`;
             cxt.textAlign = "center";
             cxt.textBaseline = "middle";
@@ -548,6 +599,9 @@ function startGame(hs) {
     isGameOver = false;
     gameStarted = false;
 
+    score = 0;
+    updateScore();
+
     //to reset the game
     snake = [{ x : Math.trunc(((canva.width/box)/2)*box) , y : Math.trunc(((canva.height/box)/2)*box)}];
     direction = "Right";
@@ -557,7 +611,7 @@ function startGame(hs) {
 let isGameOver = false;
 
 // Game over
-function gameOver(score, hs, causeOfDeath) {
+function gameOver(sc, hs, causeOfDeath) {
     if(isGameOver) return; //to avoid double calls to function
     
     gameStarted = false;
@@ -567,22 +621,22 @@ function gameOver(score, hs, causeOfDeath) {
     clearInterval(spawnInterval); //stop food spawning
 
     const duration = Math.floor((Date.now() - startTime) / 1000);
-    highscore = (score>hs)?score:hs;
+    highscore = (sc>hs)?sc:hs;
 
     let gameOverMessage = document.getElementById("modal-title");
-    if(score<=hs){
+    if(sc<=hs){
         gameOverMessage.innerHTML = "Game Over💀";
     }
     else {
         gameOverMessage.innerHTML = "New Highscore🎉";
     }
 
-    document.getElementById("finalScore").innerText = "Score: " + score;
+    document.getElementById("finalScore").innerText = "Score: " + sc;
     document.getElementById("highestScore").innerText = "Highest Score: " + highscore;
     document.getElementById("cause").innerText = "Cause: " + causeOfDeath;
     document.getElementById("duration").innerText = "Time Survived: " + duration + "s";
 
-    sendScore(score, causeOfDeath, duration, username);
+    sendScore(sc, causeOfDeath, duration, username);
     
     gameOverModal.show();
 }
@@ -606,8 +660,8 @@ function restartGame(){
 const Score = document.getElementById('score');
 
 function updateScore(){
-    let currentScore = snake.length-1;
-    Score.textContent = currentScore.toString().padStart(3, '0');
+    // let currentScore = snake.length-1;
+    Score.textContent = score.toString().padStart(3, '0');
 }
 
 const HighScore = document.getElementById('highScore');
